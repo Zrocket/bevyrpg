@@ -1,12 +1,19 @@
-use std::time::Duration;
+use std::{f32::consts::PI, time::Duration};
 
-use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*};
+use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, image::CompressedImageFormats, light::{Skybox, light_consts::lux::{FULL_DAYLIGHT, MOONLESS_NIGHT}}, prelude::*, render::render_resource::TextureViewDescriptor};
 use avian3d::{collision::collider::Collider};
 
-use crate::{CameraState, Player, PlayerController};
+use crate::{CameraState, GameState, Player, PlayerCamera, PlayerController};
 
 pub const RESOLUTION_HEIGHT: u32 = 720;
 pub const RESOLUTION_WIDTH: u32 = 1280;
+
+#[derive(Resource)]
+struct Cubemap {
+    is_loaded: bool,
+    index: usize,
+    image_handle: Handle<Image>,
+}
 
 #[derive(Component)]
 pub struct CameraConfig {
@@ -77,7 +84,85 @@ impl Plugin for GameRenderPlugin {
                 player_controller_render.run_if(in_state(CameraState::Player)
             ))
             .add_systems(Update, interpolate_camera.run_if(in_state(CameraState::Indipendent)))
-            .add_systems(Update, interpolate_camera_2.run_if(in_state(CameraState::Indipendent)));
+            .add_systems(Update, interpolate_camera_2.run_if(in_state(CameraState::Indipendent)))
+            .add_systems(Update, (setup_skybox, cubemap_loaded.after(setup_skybox).run_if(resource_exists::<Cubemap>)));
+    }
+}
+
+fn setup_skybox(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    camera_query: Query<Entity, With<PlayerCamera>>,
+    mut flag: Local<bool>,
+) {
+    if *flag == true {
+        return;
+    }
+    if let Ok(entity) = camera_query.single() {
+        commands.spawn((
+                DirectionalLight {
+                    illuminance: 32000.0,
+                    shadow_maps_enabled: true,
+                    //contact_shadows_enabled: true,
+                    ..default()
+                },
+                //Transform::from_xyz(0.0, 20.0, 0.0).with_rotation(Quat::from_rotation_x(-PI / 4.)),
+        ));
+
+        //let skybox_handle = asset_server.load("cubemap.png");
+        let skybox_handle = asset_server.load("Ryfjallet_cubemap.png");
+
+        /*commands.insert_resource(GlobalAmbientLight {
+            color: Color::WHITE,
+            //brightness: FULL_DAYLIGHT,
+            brightness: MOONLESS_NIGHT,
+            //brightness: DARK_OVERCAST_DAY,
+            ..default()
+        });*/
+
+        commands.entity(entity).insert(Skybox {
+            image: Some(skybox_handle.clone()),
+            brightness: 1000.0,
+            ..default()
+        });
+
+        commands.insert_resource(Cubemap {
+            is_loaded: false,
+            index: 0,
+            image_handle: skybox_handle,
+        });
+
+        *flag = true;
+    }
+}
+
+fn cubemap_loaded(
+    asset_server: Res<AssetServer>,
+    mut images: ResMut<Assets<Image>>,
+    mut cubemap: ResMut<Cubemap>,
+    mut skyboxes: Query<&mut Skybox>,
+) {
+    if !cubemap.is_loaded && asset_server.load_state(&cubemap.image_handle).is_loaded() {
+        let mut image = images.get_mut(&cubemap.image_handle).unwrap();
+        // NOTE: PNGs do not have any metadata that could indicate they contain a cubemap texture,
+        // so they appear as one texture. The following code reconfigurers the texture aas
+        // necessary.
+        if image.texture_descriptor.array_layer_count() == 1 {
+            let layers = image.height() / image.width();
+            image
+                .reinterpret_stacked_2d_as_array(layers)
+                .expect("asset should be 2d texture and height will always be evenly divisible with the given layers");
+            image.texture_view_descriptor = Some(TextureViewDescriptor {
+                dimension: Some(bevy::render::render_resource::TextureViewDimension::Cube),
+                ..default()
+            });
+        }
+
+        for mut skybox in &mut skyboxes {
+            skybox.image = Some(cubemap.image_handle.clone());
+        }
+
+        cubemap.is_loaded = true;
     }
 }
 

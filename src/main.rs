@@ -2,7 +2,7 @@ use avian_pickup::{AvianPickupPlugin};
 use avian_rerecast::AvianBackendPlugin;
 use avian3d::prelude::*;
 use bevy::{
-    dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig}, light::light_consts::lux::FULL_DAYLIGHT, log::LogPlugin, prelude::*, text::FontSmoothing, window::{ CursorGrabMode, CursorOptions, WindowResolution,}
+    dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig}, light::light_consts::lux::{DARK_OVERCAST_DAY, FULL_DAYLIGHT, MOONLESS_NIGHT}, log::LogPlugin, prelude::*, text::FontSmoothing, window::{ CursorGrabMode, CursorOptions, WindowResolution,}
 };
 use bevy_asset_loader::prelude::*;
 //use bevy_bae::BaePlugin;
@@ -86,6 +86,13 @@ use weather::*;
 
 use crate::{enemy::EnemyPlugin, fungus::FungusPlugin, particles::ParticlePlugin};
 
+#[derive(Resource)]
+struct Cubemap {
+    is_loaded: bool,
+    index: usize,
+    image_handle: Handle<Image>,
+}
+
 #[derive(Parser, Debug)]
 struct Args {
     #[clap(long)]
@@ -133,11 +140,18 @@ fn main() {
                 ..default()
             }),
     )
-    .insert_resource(GlobalAmbientLight {
-        color: Color::WHITE,
-        brightness: FULL_DAYLIGHT,
-        ..default()
-    })
+    //.insert_resource(GlobalAmbientLight {
+    //    color: Color::WHITE,
+    //    brightness: FULL_DAYLIGHT,
+    //    //brightness: MOONLESS_NIGHT,
+    //    //brightness: DARK_OVERCAST_DAY,
+    //    ..default()
+    //})
+            //.insert_resource(Cubemap {
+            //    is_loaded: false,
+            //    index: 0,
+            //    image_handle: skybox_handle,
+            //})
     // Library Plugins
     .add_plugins((
         PhysicsPlugins::default(),
