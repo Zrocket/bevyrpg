@@ -1,5 +1,5 @@
 use avian3d::collision::collider::Collider;
-use bevy::{asset::RenderAssetUsages, camera::RenderTarget, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
+use bevy::{asset::RenderAssetUsages, camera::{Exposure, RenderTarget}, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
 use bevy_tnua::{TnuaController, builtins::TnuaBuiltinWalk};
 
 use crate::{GameState, PlayerControlScheme};
@@ -65,6 +65,9 @@ fn on_cctv_parent_add(
     Camera {
         order: -2,
         ..default()
+    },
+    Exposure {
+        ev100: 5.0,
     },
     ColorGrading {
         global: ColorGradingGlobal {
