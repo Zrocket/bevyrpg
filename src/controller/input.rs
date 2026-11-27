@@ -639,7 +639,8 @@ pub struct TnuaEnemyController;
 #[derive(Component, Default)]
 #[require(
     TnuaController::<PlayerControlScheme>::default(),
-    TnuaAvian3dSensorShape(Collider::cuboid(0.5, 0.5, 0.5)),
+    //TnuaAvian3dSensorShape(Collider::cuboid(0.5, 0.5, 0.5)),
+    TnuaAvian3dSensorShape(Collider::capsule(0.1, 0.5)),
     TnuaSimpleAirActionsCounter::<PlayerControlScheme>::default(),
     RigidBody::Dynamic,
     Walk::default(),
@@ -1013,6 +1014,7 @@ fn on_tnua_rover_controller_add(
             float_height: 0.5,
             //tilt_offset_angvel: 1.0,
             //tilt_offset_angacl: 1.0,
+            max_slope: float_consts::FRAC_PI_8,
             ..default()
         },
         jump: TnuaBuiltinJumpConfig {
