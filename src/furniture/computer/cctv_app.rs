@@ -154,6 +154,19 @@ pub(crate) fn cctv_right_released(
     //}
 }
 
+pub(crate) fn cctv_right_leave(
+    _trigger: On<Pointer<Leave>>,
+    mut commands: Commands,
+    cctv_query: Query<Entity, With<CctvParent>>,
+) {
+    let Ok(cctv_entity) = cctv_query.single() else {
+        error!("cctv_right_released: Failed to query Entity for Rover");
+        return;
+    };
+
+    commands.entity(cctv_entity).trigger(|entity| crate::RoverBackwardStopEvent { entity });
+}
+
 pub(crate) fn cctv_camera_up_pressed(
     _trigger: On<Pointer<Press>>,
     mut commands: Commands,
