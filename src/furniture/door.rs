@@ -1,5 +1,4 @@
-use avian3d::prelude::{ColliderConstructor, RigidBody};
-use bevy::{ecs::{event::Trigger, lifecycle::HookContext, system::{IntoResult, SystemParam}, world::DeferredWorld}, prelude::*};
+use bevy::{ecs::{event::Trigger, lifecycle::HookContext, system::SystemParam, world::DeferredWorld}, prelude::*};
 use bevy_seedling::sample::SamplePlayer;
 use rand::random_range;
 
@@ -69,7 +68,7 @@ pub struct CloseDoorEvent {
 #[derive(SystemParam)]
 pub struct DoorSystemParam<'w, 's> {
     commands: Commands<'w, 's>,
-    asset_server: Res<'w, AssetServer>, 
+    asset_server: Res<'w, AssetServer>,
     animation_player_query: Query<'w, 's, &'static mut AnimationPlayer>,
     door_state_query: Query<'w, 's, (&'static mut DoorState, &'static ChildOf, Option<&'static LabDoor>)>,
 }

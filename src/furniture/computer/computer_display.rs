@@ -67,12 +67,6 @@ impl FromWorld for MyProcGenMaterial {
 #[derive(Resource)]
 pub struct ComputerScreenMaterial(pub Handle<StandardMaterial>);
 
-fn poll_screen_material_loaded(
-    mut commands: Commands,
-    models: Res<Assets<Gltf>>,
-) {
-}
-
 #[derive(Debug, Clone, Component, Reflect)]
 #[reflect(Component)]
 #[require(
