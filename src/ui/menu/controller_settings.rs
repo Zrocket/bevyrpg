@@ -1,8 +1,17 @@
-use bevy::{input, prelude::*};
+use bevy::{color::palettes::css::{GREEN, ORANGE, PINK}, input, picking::hover::Hovered, prelude::*, ui_widgets::{Slider, SliderDragState, SliderRange, SliderThumb, SliderValue, slider_self_update, observe}};
 use bevy_enhanced_input::{action::{Action, InputAction}, binding::{Binding, mod_keys::ModKeys, relationship::Bindings}};
 use itertools::Itertools;
 
-use crate::{BindId, ConsoleBinding, CrouchAction, FlashlightAction, InputSystemParam, InteractAction, JumpAction, KeySlot, Keybinds, MenuState, OpenConsoleAction, OpenEquipAction, OpenInventoryAction, OpenQuestAction, OpenStatsAction, RunAction, widgets::{self, ui_root}};
+use crate::{BindId, ConsoleBinding, CrouchAction, FlashlightAction, InputSystemParam, InteractAction, JumpAction, KeySlot, Keybinds, MenuState, MouseSensitivity, OpenConsoleAction, OpenEquipAction, OpenInventoryAction, OpenQuestAction, OpenStatsAction, RunAction, widgets::{self, ui_root}};
+
+#[derive(Component)]
+pub struct MouseSensSlider;
+
+#[derive(Component)]
+pub struct MouseSensThumb;
+
+#[derive(Component)]
+pub struct MouseSensValueLabel;
 
 #[derive(Component, Reflect)]
 pub struct UiControllerSettings;
@@ -19,12 +28,15 @@ impl Plugin for ControllerSettingsMenuUiPlugin {
            .add_systems(OnEnter(MenuState::ControllerSettings), spawn_controller_settings_menu)
            .add_systems(OnEnter(MenuState::KeyBindings), spawn_key_bindings_menu)
            .add_systems(Update, capture_rebind.run_if(in_state(MenuState::KeyBindings)))
-           .add_systems(OnExit(MenuState::KeyBindings), |mut r: ResMut<Rebinding>| r.0 = None);
+           .add_systems(OnExit(MenuState::KeyBindings), |mut r: ResMut<Rebinding>| r.0 = None)
+           .add_systems(Update, update_slider_visuals)
+           .add_systems(Update, update_value_label);
     }
 }
 
 fn spawn_controller_settings_menu(
     mut commands: Commands,
+    mouse_sensitivity: Res<MouseSensitivity>,
 ) {
     commands.spawn((
             ui_root("Controller Settings"),
@@ -39,10 +51,84 @@ fn spawn_controller_settings_menu(
                     ..default()
                 },
             ),
+            (
+                widgets::label_small("LABEL TEST"),
+                Node {
+                    justify_self: JustifySelf::End,
+                    ..default()
+                },
+                MouseSensValueLabel,
+            ),
+            (
+                MouseSensSlider,
+                Node {
+                    height: px(12),
+                    width: px(200),
+                    justify_self: JustifySelf::End,
+                    ..default()
+                },
+                Slider {
+                    track_click: bevy::ui_widgets::TrackClick::Snap,
+                    orientation: bevy::ui_widgets::SliderOrientation::Horizontal,
+                },
+                //SliderValue(0.01),
+                SliderValue(mouse_sensitivity.0),
+                SliderRange::new(0.005, 0.02),
+                Hovered::default(),
+                BackgroundColor::from(GREEN),
+                observe(slider_self_update),
+                children![(
+                    MouseSensThumb,
+                    Node {
+                        width: px(12),
+                        height: px(12),
+                        position_type: PositionType::Absolute,
+                        left: percent(0),
+                        ..default()
+                    },
+                    SliderThumb,
+                    BackgroundColor::from(ORANGE),
+                )],
+            ),
                 widgets::button("Key Bindings", enter_keybindings_settings_menu),
                 widgets::button("Back", back_to_settings_menu),
             ],
     ));
+}
+
+fn update_slider_visuals(
+    slider_query: Query<(Entity, &SliderValue, &SliderRange, &Hovered, &SliderDragState), With<MouseSensSlider>>,
+    children_query: Query<&Children>,
+    mut thumb_query: Query<(&mut Node, &mut BackgroundColor), With<MouseSensThumb>>,
+) {
+    for (slider_entity, value, range, hovered, drag_state) in slider_query.iter() {
+        for child in children_query.iter_descendants(slider_entity) {
+            if let Ok((mut thumb_node, mut thumb_background)) = thumb_query.get_mut(child) {
+                let position = range.thumb_position(value.0) * 100.0;
+                thumb_node.left = percent(position);
+
+                let is_active = hovered.0 | drag_state.dragging;
+                thumb_background.0 = if is_active {
+                    PINK.into()
+                } else {
+                    ORANGE.into()
+                };
+            }
+        }
+    }
+}
+
+fn update_value_label(
+    slider_query: Query<(&SliderValue, &SliderRange), With<MouseSensSlider>>,
+    mut label_query: Query<&mut Text, With<MouseSensValueLabel>>,
+    mut mouse_sensitivity: ResMut<MouseSensitivity>,
+) {
+    if let Ok((slider_value, slider_range)) = slider_query.single() {
+        if let Ok(mut label_text) = label_query.single_mut() {
+            let position = slider_range.thumb_position(slider_value.0) * 100.0;
+            mouse_sensitivity.0 = slider_value.0;
+        }
+    }
 }
 
 fn enter_keybindings_settings_menu(
