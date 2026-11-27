@@ -4,7 +4,7 @@ use bevy_seedling::{SeedlingPlugins, pool::SamplerPool, prelude::{PoolLabel, Vol
 use bevy_tnua::TnuaController;
 use rand::random_range;
 
-use crate::{FlashlightAction, JumpAction, MovementAction, Player, PlayerControlScheme, RunAction};
+use crate::{FlashlightAction, JumpAction, MovementAction, Player, PlayerControlScheme, PlayerState, RunAction};
 
 /// Constructor for taking a user-presented control value and converting it to a volume.
 #[derive(Debug, Clone, Copy)]
@@ -111,11 +111,20 @@ fn walk_audio<T: InputAction>(
     asset_server: Res<AssetServer>,
     pool_query: Query<&SamplePlayer, With<MovementPool>>,
     tnua_query: Query<&TnuaController<PlayerControlScheme>, With<Player>>,
+    player_query: Query<&PlayerState, With<Player>>,
 ) {
     if pool_query.single().is_ok() {
         return;
     } else if let Ok(tnua_controller) = tnua_query.single()
     && tnua_controller.is_airborne().unwrap_or(true) {
+        return;
+    }
+    let Ok(player_state) = player_query.single() else {
+        error!("walk_audio: Failed to query PlayerState for Player");
+        return;
+    };
+
+    if *player_state != PlayerState::Grounded {
         return;
     }
 
