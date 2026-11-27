@@ -21,4 +21,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Includes other software related under the MIT license:
-- bevy_immediate, Copyright 2025 Pēteris Pakalns. For licensing see: "/third-part licenses/LICENSE-bevy_immediate"
+- bevy_immediate, Copyright 2025 Pēteris Pakalns. For licensing see: "/third-party licenses/LICENSE-bevy_immediate"
+- bevy-examples, Copyright 2022 Christopher Biscardi. For licensing see: "/third-party licenses/LICENSE-bevy-examples"
