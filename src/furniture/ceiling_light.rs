@@ -1,4 +1,4 @@
-use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, input::common_conditions::input_just_pressed, light::light_consts::lumens::VERY_LARGE_CINEMA_LIGHT, prelude::*};
+use bevy::{camera::visibility, ecs::{lifecycle::HookContext, world::DeferredWorld}, input::common_conditions::input_just_pressed, light::light_consts::lumens::VERY_LARGE_CINEMA_LIGHT, prelude::*};
 
 #[derive(Component, Reflect)]
 #[reflect(Component)]
@@ -26,17 +26,16 @@ impl Plugin for CeilingLightPlugin {
 
 fn toggle_light(
     mut commands: Commands,
-    mut light_query: Query<(Entity, Option<&mut PointLight>), With<LightFlicker>>,
+    mut light_query: Query<(Entity, Option<&mut PointLight>, &mut Visibility), With<LightFlicker>>,
     key: Res<ButtonInput<KeyCode>>,
 ) {
-    if let Ok((light_entity, Some(mut point_light))) = light_query.single_mut() {
-    //&& key.just_pressed(KeyCode::KeyB) {
+    if let Ok((light_entity, Some(mut point_light), mut visibility)) = light_query.single_mut() {
         if point_light.intensity == 0. {
-        println!("VVVVVVVVVVV");
             point_light.intensity = VERY_LARGE_CINEMA_LIGHT;
+            *visibility = Visibility::Visible;
         } else {
-        println!("XXXXXXXXXX");
-            point_light.intensity = 0.
+            point_light.intensity = 0.;
+            *visibility = Visibility::Hidden;
         }
     } else {
         error!("toggle_light: Failed to query Entity and PointLight for LightFlicker");
