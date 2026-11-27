@@ -1,4 +1,4 @@
-use bevy::{asset::RenderAssetUsages, camera::RenderTarget, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
+use bevy::{asset::RenderAssetUsages, camera::{Exposure, RenderTarget}, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
 use bevy_landmass::{AgentTarget3d};
 use avian3d::{prelude::{Collider, SpatialQuery, SpatialQueryFilter}};
 
@@ -92,6 +92,9 @@ fn on_rover_camrea_add(
                 //clear_color: Color::WHITE.into(),
                 ..default()
             },
+            Exposure {
+                ev100: 5.0,
+            },
             //PrimaryEguiContext,
             RenderTarget::Image(render_image.into()),
             ColorGrading {
@@ -110,7 +113,8 @@ fn on_rover_camrea_add(
     TnuaRoverController,
     RoverMovementInput,
     AgentTarget3d,
-    Collider::cuboid(0.5, 0.5, 0.5),
+    //Collider::cuboid(0.5, 0.5, 0.5),
+    Collider::capsule(0.1, 0.5),
     Interactable,
     Name::new("Rover"),
     //RoverAttachments,
