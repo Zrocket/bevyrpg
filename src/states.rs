@@ -25,21 +25,20 @@ impl Plugin for StatesPlugin {
             .add_loading_state(
                 LoadingState::new(BootStrap::Preload)
                     .continue_to_state(BootStrap::Loading)
-                    .on_failure_continue_to_state(BootStrap::Loading)
+                    .on_failure_continue_to_state(BootStrap::Error)
             )
             .add_loading_state(
                 LoadingState::new(BootStrap::Loading)
                     .continue_to_state(BootStrap::Postload)
-                    .on_failure_continue_to_state(BootStrap::Postload)
+                    .on_failure_continue_to_state(BootStrap::Error)
             )
             .add_loading_state(
                 LoadingState::new(BootStrap::Postload)
                     .continue_to_state(BootStrap::Finished)
-                    .on_failure_continue_to_state(BootStrap::Finished)
+                    .on_failure_continue_to_state(BootStrap::Error)
             );
     }
 }
-
 
 /// The initial bootstrap state
 ///
@@ -51,6 +50,7 @@ pub enum BootStrap {
     Loading,
     Postload,
     Finished,
+    Error,
 }
 
 /// MetaState
