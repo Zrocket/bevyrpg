@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, math::Affine3A, mesh::VertexAttributeValues, prelude::*};
+use bevy::{ecs::{lifecycle::HookContext, system::SystemParam, world::DeferredWorld}, math::Affine3A, mesh::VertexAttributeValues, prelude::*};
 
 #[derive(Component, Reflect)]
 #[reflect(Component)]
@@ -73,6 +73,63 @@ pub struct Elevator {
     min: usize,
     max: usize,
     current: usize,
+}
+
+#[derive(SystemParam)]
+pub struct ElevatorSystemParam<'w, 's> {
+    commands: Commands<'w, 's>,
+    time: Res<'w, Time>,
+    meshes: Res<'w, Assets<Mesh>>,
+    elevator_query: Query<'w, 's,(&'static mut Elevator, &'static mut Transform, &'static GlobalTransform), (Without<ElevatorCurve>, Without<ElevatorInterpolation>)>,
+    curve_mesh_query: Query<'w, 's, (&'static Mesh3d, &'static GlobalTransform), With<ElevatorCurve>>,
+}
+
+impl <'w, 's> ElevatorSystemParam<'w, 's> {
+    fn elevator_up(&mut self) {
+        let Ok((mut elevator, mut elevator_transform, elevator_global_transform)) = self.elevator_query.single_mut() else {
+            error!("elevator_up: Failed to query Entity, Elevator, Transforrm, GlobalTransform");
+            return;
+        };
+        let Ok((curve_mesh3d, curve_global_transform)) = self.curve_mesh_query.single() else {
+            error!("elevator_up: Failed to query ElevatorCurve's Mesh3d and GlobalTransform");
+            return;
+        };
+        let Some(mesh) = self.meshes.get(&curve_mesh3d.0) else {
+            error!("elevator_up: Failed to query Mesh for {:?}", curve_mesh3d.0);
+            return;
+        };
+        let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
+            error!("elevator_up: Failed to get mesh attribute");
+            return;
+        };
+        let scale = elevator_transform.scale;
+        let rotation = elevator_transform.rotation;
+
+        if let Some(_current_point) = positions.get(elevator.current) {
+            elevator.current += 1;
+        }
+    }
+
+    fn elevator_down(&mut self) {
+        let Ok((mut elevator, mut elevator_transform, elevator_global_transform)) = self.elevator_query.single_mut() else {
+            error!("elevator_down: Failed to query Entity, Elevator, Transforrm, GlobalTransform");
+            return;
+        };
+        let Ok((curve_mesh3d, curve_global_transform)) = self.curve_mesh_query.single() else {
+            error!("elevator_down: Failed to query ElevatorCurve's Mesh3d and GlobalTransform");
+            return;
+        };
+        let Some(mesh) = self.meshes.get(&curve_mesh3d.0) else {
+            error!("elevator_down: Failed to query Mesh for {:?}", curve_mesh3d.0);
+            return;
+        };
+        let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
+            error!("elevator_down: Failed to get mesh attribute");
+            return;
+        };
+        let scale = elevator_transform.scale;
+        let rotation = elevator_transform.rotation;
+    }
 }
 
 pub struct ElevatorPlugin;
