@@ -14,8 +14,10 @@
 //! - [`crate::items`]: provides data on all game items
 //! - [`crate::ui::crafting_ui`]: displays [`UiCrafting`]
 
+use std::f32::consts::{FRAC_PI_3, FRAC_PI_4, PI};
+
 use avian_pickup::actor::{AvianPickupActor, AvianPickupActorHoldConfig};
-use avian3d::prelude::{CoefficientCombine, Collider, CollisionLayers, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd, CollisionMargin};
+use avian3d::{math::FRAC_PI_2, prelude::{CoefficientCombine, Collider, CollisionLayers, CollisionMargin, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd}};
 use bevy::{camera::{Exposure, Hdr}, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, light::{Atmosphere, atmosphere::ScatteringMedium}, pbr::AtmosphereSettings, post_process::bloom::Bloom, prelude::*};
 use bevy_egui::PrimaryEguiContext;
 use bevy_flycam::{FlyCam, NoCameraPlayerPlugin};
@@ -147,8 +149,13 @@ pub struct PlayerCamera;
 #[reflect(Component)]
 #[require(
     SpotLight {
-        intensity: 1_000_000.0,
-        shadow_maps_enabled: true,
+        intensity: 2_000_000.0,
+        shadow_maps_enabled: false,
+        range: 5000.,
+        radius: 10.0,
+        //inner_angle: FRAC_PI_4 * 0.85,
+        inner_angle: 0.25,
+        outer_angle: 0.45,
         ..default()
     },
 )]
