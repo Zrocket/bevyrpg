@@ -2,7 +2,7 @@ use bevy::{input::common_conditions::input_just_pressed, prelude::*};
 use bevy_asset_loader::dynamic_asset::DynamicAssetCollections;
 use bevy_enhanced_input::{action::Action, binding::relationship::Bindings, preset::{axial::Axial, cardinal::Cardinal}};
 
-use crate::{AddToInventoryEvent, ApplicatorSubstance, CraftTag, DamageEvent, Description, Equiptable, FoamGunAttachment, GameState, Health, ItemDetails, ItemId, LabKey, Mana, ManaEvent, MovementAction, Player, SampleItem};
+use crate::{AddToInventoryEvent, ApplicatorSubstance, CraftTag, DamageEvent, Description, Equiptable, FoamGunAttachment, GameState, Health, ItemDatabase, ItemDetails, ItemId, LabKey, Mana, ManaEvent, MovementAction, Player, SampleItem, fungus::DisssolveTest};
 use super::Weight;
 
 pub struct TestsPlugin;
@@ -14,7 +14,8 @@ impl Plugin for TestsPlugin {
                     //health_test,
                     //mana_test,
                     //inventory_add_test,
-                    inventory_add_test.run_if(in_state(GameState::Gameplay)),
+                    inventory_add_test.run_if(in_state(GameState::Gameplay).and_then(resource_exists::<ItemDatabase>)),
+                    dissolve_test.run_if(in_state(GameState::Gameplay)),
                     //inventory_remove_test,
                     //equipt_ui_test.run_if(input_just_pressed(KeyCode::KeyP)),
                     check_states.run_if(input_just_pressed(KeyCode::F2))
@@ -28,6 +29,20 @@ fn _dynamic_asset_test(
 ) {
     println!(" DYNAMICASSETS: {:?}", dynamic_assets);
     //println!("LEVELASSET: {:?}", level_asset);
+}
+
+fn dissolve_test(
+    mut commands: Commands,
+    key: Res<ButtonInput<KeyCode>>,
+    mut query: Query<Entity, With<DisssolveTest>>,
+) {
+    trace!("SYSTEM: health_test");
+    if let Ok(entity) = query.single_mut()
+    && key.just_pressed(KeyCode::KeyV) {
+        commands.entity(entity).remove::<MeshMaterial3d<StandardMaterial>>();
+    } else {
+        //error!("health_test: Failed to query player");
+    }
 }
 
 fn health_test(
