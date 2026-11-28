@@ -97,16 +97,16 @@ ratatui = { version = "0.30.0", default-features = false }
 #bevy_bae = "0.1.0"
 
 # bevy 0.19
-bevy_old_tv_shader = { git = "https://github.com/Zrocket/bevy_old_tv_shader.git", branch = "main", features=["ui"] }
-bevy_sun_move = { git = "https://github.com/Zrocket/bevy_sun_move", branch = "main" }
 bevy_simple_text_input = "0.15.0" # Replaced by EditableText in 0.19
-bevy_flycam = "0.19.0"
-bevy_ingame_clock = { git = "https://github.com/GuillaumeDelorme/bevy_ingame_clock.git", branch = "bevy-0.19-update" }
 
 # bevy 0.20 pull request
-bevy_seedling = "0.8.0"
+bevy_flycam = "0.19.0"
 
 # bevy 0.20 ready
+bevy_old_tv_shader = { git = "https://github.com/Zrocket/bevy_old_tv_shader.git", branch = "main", features=["ui"] }
+bevy_ingame_clock = { git = "https://github.com/GuillaumeDelorme/bevy_ingame_clock.git", branch = "bevy-0.19-update" }
+bevy_sun_move = { git = "https://github.com/Zrocket/bevy_sun_move", branch = "main" }
+bevy_seedling = "0.8.0"
 avian3d = { version = "0.7.0", features = ["collider-from-mesh"] }
 avian_pickup = "0.6.0"
 avian_rerecast = "0.6.0"
