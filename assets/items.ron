@@ -17,6 +17,42 @@
         kind: Misc,
     ),
     (
+        id: "rock_sample",
+        name: "Rock Sample",
+        description: "Rock Sample",
+        weight: 1,
+        kind: Sample(
+            analysis: ["This rock contains rock"],
+        )
+    ),
+    (
+        id: "tree_sample",
+        name: "Tree Sample",
+        description: "Tree Sample",
+        weight: 1,
+        kind: Sample(
+            analysis: ["This tree contains tree"],
+        )
+    ),
+    (
+        id: "wall_sample",
+        name: "Wall Sample",
+        description: "Wall Sample",
+        weight: 1,
+        kind: Sample(
+            analysis: ["This wall contains wall"],
+        )
+    ),
+    (
+        id: "ground_sample",
+        name: "Ground Sample",
+        description: "Ground Sample",
+        weight: 1,
+        kind: Sample(
+            analysis: ["This ground contains ground"],
+        )
+    ),
+    (
         id: "fungal_mesh",
         name: "Fungal Mesh",
         description: "Fungal Mesh",
