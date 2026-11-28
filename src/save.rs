@@ -40,14 +40,14 @@ impl Plugin for MySavePlugin {
            .add_message::<SaveGameMessage>()
            .add_systems(Update, quick_save.run_if(input_just_pressed(KeyCode::F5)))
            .add_systems(Update, quick_load.run_if(input_just_pressed(KeyCode::F9)))
-           //.add_systems(Update, initialize_save_files.run_if(input_just_pressed(KeyCode::F1)))
            .add_systems(Startup, initialize_save_files)
            .add_systems(PostUpdate, (
                    save_observer,
                    load_scene.run_if(in_state(MetaState::Gameplay)),
                    spawn_scene_when_reloaded.run_if(in_state(MetaState::Gameplay)),
                    check_pending_load.run_if(in_state(MetaState::Gameplay))
-           ));
+           ))
+           .add_systems(Update, finish_save_load);
     }
 }
 
@@ -78,7 +78,7 @@ fn load_scene(
     mut load_game_message_reader: MessageReader<LoadGameMessage>,
     player_query: Query<Entity, With<crate::Player>>,
     rover_query: Query<Entity, With<crate::Rover>>,
-    scene_root_query: Query<Entity, With<DynamicSceneRoot>>,
+    scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
 ) {
     for _message in load_game_message_reader.read() {
         for entity in player_query.iter() {
@@ -93,7 +93,7 @@ fn load_scene(
 
         asset_server.reload(SCENE_FILE_PATH);
         let scene = asset_server.load(SCENE_FILE_PATH);
-        commands.spawn(DynamicSceneRoot(scene));
+        commands.spawn(DynamicWorldRoot(scene));
     }
 }
 
@@ -114,6 +114,8 @@ fn initialize_save_files(
             }
             commands.insert_resource(SaveStorage(save_files.clone()));
         }
+    } else {
+        error!("initialize_save_files: Failed to read dir {:?}", path);
     }
 }
 
@@ -121,7 +123,7 @@ fn spawn_scene_when_reloaded(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     pending: Option<Res<PendingSceneSpawn>>,
-    mut scene_events: MessageReader<AssetEvent<DynamicScene>>,
+    mut scene_events: MessageReader<AssetEvent<DynamicWorld>>,
 ) {
     if pending.is_none() { return; }
 
@@ -129,7 +131,7 @@ fn spawn_scene_when_reloaded(
         match event {
             AssetEvent::Modified { .. } | AssetEvent::LoadedWithDependencies { .. } => {
                 let scene = asset_server.load(SCENE_FILE_PATH);
-                commands.spawn(DynamicSceneRoot(scene));
+                commands.spawn(DynamicWorldRoot(scene));
                 commands.remove_resource::<PendingSceneSpawn>();
                 break;
             }
@@ -151,14 +153,16 @@ fn save_scene(world: &mut World) {
     let type_registry = world.resource::<AppTypeRegistry>().clone();
     let registry = type_registry.read();
 
-    let scene = DynamicSceneBuilder::from_world(world)
+    let scene = DynamicWorldBuilder::from_world(world, &type_registry.read())
         .deny_all()
         .allow_component::<Name>()
         //.allow_component::<GlobalTransform>()
         .allow_component::<Transform>()
         .allow_component::<crate::Player>()
         .allow_component::<crate::Health>()
+        .allow_component::<crate::MaxHealth>()
         .allow_component::<crate::Mana>()
+        .allow_component::<crate::MaxMana>()
         .allow_component::<crate::Sleep>()
         .allow_component::<crate::Hunger>()
         .allow_component::<crate::Thirst>()
@@ -198,33 +202,49 @@ fn check_pending_load(
     level_gltf: Option<Res<crate::LevelGltf>>,
     player_query: Query<Entity, With<crate::Player>>,
     rover_query: Query<Entity, With<crate::Rover>>,
-    scene_root_query: Query<Entity, With<DynamicSceneRoot>>,
+    scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
     save_file_query: Query<&SaveFile>,
 ) {
     if pending.is_none() { return; }
     let pending = pending.unwrap();
 
-    if let Some(level_gltf) = level_gltf
-    && let Ok(save) = save_file_query.get(pending.0)
-    && let LoadState::Loaded = asset_server.load_state(&level_gltf.0) {
-        for entity in player_query.iter() {
-            commands.entity(entity).despawn();
-        }
-        for entity in rover_query.iter() {
-            commands.entity(entity).despawn();
-        }
-        for entity in scene_root_query.iter() {
-            commands.entity(entity).despawn();
-        }
+    let Some(level_gltf) = level_gltf else {
+        error!("check_pending_load: Failed to get LevelGltf");
+        return;
+    };
+    let Ok(save) = save_file_query.get(pending.0) else {
+        error!("check_pending_load: Failed to query SaveFile {}", pending.0);
+        return;
+    };
+    let LoadState::Loaded = asset_server.load_state(&level_gltf.0) else {
+        error!("check_pending_load: Failed to get level asset {:?}", level_gltf.0);
+        return;
+    };
 
-        let file = save.0.clone();
-        let file = format!("saves/{file}");
-
-        let scene = asset_server.load(file);
-
-        commands.spawn(DynamicSceneRoot(scene));
-        commands.remove_resource::<PendingSaveLoad>();
+    for entity in player_query.iter() {
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+        println!("{}", entity);
+        commands.entity(entity).despawn();
     }
+    for entity in rover_query.iter() {
+        commands.entity(entity).despawn();
+    }
+    for entity in scene_root_query.iter() {
+        commands.entity(entity).despawn();
+    }
+
+    let file = save.0.clone();
+    let file = format!("saves/{file}");
+
+    let scene = asset_server.load(file);
+
+    commands.spawn(DynamicWorldRoot(scene));
+    commands.remove_resource::<PendingSaveLoad>();
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -238,11 +258,31 @@ fn check_pending_save(
     if pending.is_none() { return; }
     let pending = pending.unwrap();
 
-    if let Some(level_gltf) = level_gltf
-    && let Ok(save) = save_file_query.get(pending.0) {
-        let file = save.0.clone();
-        let file = format!("saves/{file}");
+    let Some(level_gltf) = level_gltf else {
+        error!("check_pending_save: Failed to get LevelGltf");
+        return;
+    };
+    let Ok(save) = save_file_query.get(pending.0) else {
+        error!("check_pending_save: Failed to query SaveFile {}", pending.0);
+        return;
+    };
 
-        commands.remove_resource::<PendingSave>();
+    let file = save.0.clone();
+    let file = format!("saves/{file}");
+
+    commands.remove_resource::<PendingSave>();
+}
+
+#[derive(Resource)]
+pub struct SaveLoadInProgress;
+
+fn finish_save_load(
+    mut commands: Commands,
+    in_progress: Option<Res<SaveLoadInProgress>>,
+    pending: Option<Res<PendingSaveLoad>>,
+    players: Query<(), With<crate::Player>>,
+) {
+    if in_progress.is_some() && pending.is_none() && !players.is_empty() {
+        commands.remove_resource::<SaveLoadInProgress>();
     }
 }

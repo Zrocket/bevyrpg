@@ -1,5 +1,6 @@
-use bevy::prelude::*;
+use bevy::{diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin}, prelude::*};
 use bevy_asset_loader::loading_state::{LoadingState, LoadingStateAppExt};
+use iyes_progress::{ProgressPlugin, ProgressTracker};
 
 pub struct StatesPlugin;
 
@@ -17,20 +18,24 @@ impl Plugin for StatesPlugin {
             .init_state::<UiState>()
             .add_sub_state::<GameState>()
             .add_sub_state::<MetaState>()
+            .add_plugins((
+                ProgressPlugin::<BootStrap>::new(),
+                FrameTimeDiagnosticsPlugin::default(),
+            ))
             .add_loading_state(
                 LoadingState::new(BootStrap::Preload)
                     .continue_to_state(BootStrap::Loading)
-                    .on_failure_continue_to_state(BootStrap::Loading)
+                    .on_failure_continue_to_state(BootStrap::Error)
             )
             .add_loading_state(
                 LoadingState::new(BootStrap::Loading)
                     .continue_to_state(BootStrap::Postload)
-                    .on_failure_continue_to_state(BootStrap::Postload)
+                    .on_failure_continue_to_state(BootStrap::Error)
             )
             .add_loading_state(
                 LoadingState::new(BootStrap::Postload)
                     .continue_to_state(BootStrap::Finished)
-                    .on_failure_continue_to_state(BootStrap::Finished)
+                    .on_failure_continue_to_state(BootStrap::Error)
             );
     }
 }
@@ -45,6 +50,7 @@ pub enum BootStrap {
     Loading,
     Postload,
     Finished,
+    Error,
 }
 
 /// MetaState
@@ -91,6 +97,7 @@ pub enum MenuState {
     Off,
     Settings,
     ControllerSettings,
+    KeyBindings,
     Credits,
     GameplaySettings,
     SoundSettings,

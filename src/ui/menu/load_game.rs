@@ -38,7 +38,6 @@ fn on_ui_load_slots_add(
             .entity(context.entity)
             .add_child(bundle);
     }
-
 }
 
 pub struct LoadGameMenuUiPlugin;
@@ -116,6 +115,9 @@ fn load_game(
 ) {
     if let Ok(save_ref) = save_ref_queury.get(trigger.entity) {
         change_level_message_writer.write(crate::ChangeLevelMessage("levels/World.glb".into()));
+        commands.insert_resource(crate::SaveLoadInProgress);
         commands.insert_resource(crate::PendingSaveLoad(save_ref.0));
+    } else {
+        error!("load_game: Failed to query SaveRef for {}", trigger.entity);
     }
 }

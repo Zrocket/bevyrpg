@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use crate::{MenuState, credits::CreditsMenuUiPlugin, load_game::LoadGameMenuUiPlugin, loading::LoadingMenuUiPlugin, menu::{controller_settings::ControllerSettingsMenuUiPlugin, gameplay_settings::GameplaySettingsMenuUiPlugin, settings::SettingsMenuUiPlugin, sound_settings::SoundSettingsMenuUiPlugin, video_settings::VideoSettingsMenuUiPlugin}};
+use crate::{MenuState, credits::CreditsMenuUiPlugin, error::ErrorMenuUiPlugin, load_game::LoadGameMenuUiPlugin, loading::LoadingMenuUiPlugin, menu::{controller_settings::ControllerSettingsMenuUiPlugin, gameplay_settings::GameplaySettingsMenuUiPlugin, settings::SettingsMenuUiPlugin, sound_settings::SoundSettingsMenuUiPlugin, video_settings::VideoSettingsMenuUiPlugin}};
 
 use super::widgets;
 
@@ -9,6 +9,7 @@ pub mod gameplay_settings;
 pub mod load_game;
 pub mod save_game;
 pub mod loading;
+pub mod error;
 pub mod settings;
 pub mod sound_settings;
 pub mod video_settings;
@@ -31,6 +32,7 @@ impl Plugin for MenuUiPlugin {
                     VideoSettingsMenuUiPlugin,
                     LoadingMenuUiPlugin,
                     LoadGameMenuUiPlugin,
+                    ErrorMenuUiPlugin,
             ));
     }
 }

@@ -2,10 +2,10 @@ use avian_pickup::{AvianPickupPlugin};
 use avian_rerecast::AvianBackendPlugin;
 use avian3d::prelude::*;
 use bevy::{
-    dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig}, light::light_consts::lux::{FULL_DAYLIGHT, OFFICE}, log::LogPlugin, prelude::*, text::FontSmoothing, window::{ CursorGrabMode, CursorOptions, WindowResolution,}
+    dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig}, light::light_consts::lux::{DARK_OVERCAST_DAY, FULL_DAYLIGHT, MOONLESS_NIGHT}, log::LogPlugin, prelude::*, text::FontSmoothing, window::{ CursorGrabMode, CursorOptions, WindowResolution,}
 };
 use bevy_asset_loader::prelude::*;
-use bevy_bae::BaePlugin;
+//use bevy_bae::BaePlugin;
 use bevy_egui::{EguiGlobalSettings, EguiPlugin};
 use bevy_hanabi::HanabiPlugin;
 //use bevy_hotpatching_experiments::SimpleSubsecondPlugin;
@@ -17,7 +17,7 @@ use bevy_rerecast::NavmeshPlugins;
 use bevy_simple_text_input::TextInputPlugin;
 use bevy_skein::SkeinPlugin;
 use bevy_sprite3d::Sprite3dPlugin;
-use bevy_sun_move::{/*SunMovePlugin,*/ random_stars::RandomStarsPlugin};
+use bevy_sun_move::{SunMovePlugin, random_stars::RandomStarsPlugin};
 use bevy_yarnspinner::prelude::YarnSpinnerPlugin;
 use bevy_yarnspinner_example_dialogue_view::ExampleYarnSpinnerDialogueViewPlugin;
 use bevy_yoleck::prelude::*;
@@ -54,6 +54,7 @@ mod tests;
 mod ui;
 mod utils;
 mod stepping;
+mod weather;
 
 pub use audio::*;
 pub use character::*;
@@ -81,8 +82,16 @@ pub use utils::*;
 use level::*;
 use tests::TestsPlugin;
 use stepping::*;
+use weather::*;
 
 use crate::{enemy::EnemyPlugin, fungus::FungusPlugin, particles::ParticlePlugin};
+
+#[derive(Resource)]
+struct Cubemap {
+    is_loaded: bool,
+    index: usize,
+    image_handle: Handle<Image>,
+}
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -127,15 +136,22 @@ fn main() {
             .set(LogPlugin {
                 level: bevy::log::Level::TRACE,
                 //filter: "info,wgpu=error,bevy_landmass=trace,bevyrpg=trace".into(),
-                filter: "info,wgpu=error".into(),
+                filter: "info,bevy_asset_loader=trace,wgpu=error".into(),
                 ..default()
             }),
     )
-    .insert_resource(GlobalAmbientLight {
-        color: Color::WHITE,
-        brightness: FULL_DAYLIGHT,
-        ..default()
-    })
+    //.insert_resource(GlobalAmbientLight {
+    //    color: Color::WHITE,
+    //    brightness: FULL_DAYLIGHT,
+    //    //brightness: MOONLESS_NIGHT,
+    //    //brightness: DARK_OVERCAST_DAY,
+    //    ..default()
+    //})
+            //.insert_resource(Cubemap {
+            //    is_loaded: false,
+            //    index: 0,
+            //    image_handle: skybox_handle,
+            //})
     // Library Plugins
     .add_plugins((
         PhysicsPlugins::default(),
@@ -143,13 +159,13 @@ fn main() {
         YarnSpinnerPlugin::new(),
         ExampleYarnSpinnerDialogueViewPlugin::new(),
         Sprite3dPlugin,
-        //SunMovePlugin,
+        SunMovePlugin,
         RandomStarsPlugin,
         Landmass3dPlugin::default(),
         LandmassRerecastPlugin::default(),
         NavmeshPlugins::default(),
         AvianBackendPlugin::default(),
-        BaePlugin::default(),
+        //BaePlugin::default(),
         HanabiPlugin,
         TextInputPlugin,
     ))
@@ -210,7 +226,7 @@ fn main() {
         app.add_plugins(FpsOverlayPlugin {
             config: FpsOverlayConfig {
                 text_config: TextFont {
-                    font_size: 42.0,
+                    font_size: FontSize::Px(42.0),
                     font: default(),
                     font_smoothing: FontSmoothing::default(),
                     ..default()

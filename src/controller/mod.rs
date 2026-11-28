@@ -21,7 +21,7 @@ pub use stats_controller::*;
 
 use bevy::window::{CursorGrabMode, CursorOptions};
 
-use crate::{ActiveWeapon, ComputerNode, GameState, ItemDetails, MetaState, PlayerCamera, PlayerState, ShootEvent, level::DAGunAssets, shoot, widgets::floating_windows::FloatingWindow};
+use crate::{ActiveWeapon, ComputerNode, GameState, ItemDetails, MetaState, PlayerCamera, PlayerState, ShootEvent, /*level::DAGunAssets,*/ shoot, widgets::floating_windows::FloatingWindow};
 
 pub struct ControllerPlugin;
 impl Plugin for ControllerPlugin {
@@ -34,10 +34,10 @@ impl Plugin for ControllerPlugin {
             .add_plugins(EquipControllerPlugin)
             .add_plugins(StatsControllerPlugin)
             .add_plugins(QuestControllerPlugin)
-            .add_observer(weapon_1)
-            .add_observer(weapon_2)
-            .add_observer(weapon_3)
-            .add_observer(weapon_4)
+            //.add_observer(weapon_1)
+            //.add_observer(weapon_2)
+            //.add_observer(weapon_3)
+            //.add_observer(weapon_4)
             .register_type::<RayHit>()
             .add_systems(
                 Update,
@@ -63,40 +63,49 @@ fn manage_cursor(
     active_windoow: Query<Entity, (With<FloatingWindow>, Without<ComputerNode>)>,
     player_state_query: Query<&PlayerState>,
 ) {
-    if let Ok(mut window) = windows.single_mut()
-    && let Ok(player_state) = player_state_query.single() {
-        if *player_state == PlayerState::Computer {
-            window.grab_mode = CursorGrabMode::None;
-            window.visible = true;
-            return;
-        }
-        if window.grab_mode != CursorGrabMode::Locked {
-                if shoot_action.contains(ActionEvents::FIRE) {
-                if !active_windoow.is_empty() {
-                    return;
-                }
-                window.grab_mode = CursorGrabMode::Locked;
-                window.visible = false;
-                for mut controller in &mut controllers {
-                    controller.enable_input = true;
-                }
+    let Ok(mut window) = windows.single_mut() else {
+        error!("manage_cursor: Failed to query CursorOptions");
+        return;
+    };
+    let Ok(player_state) = player_state_query.single() else {
+        error!("manage_cursor: Failed to query PlayerState");
+        return;
+    };
+    //if let Ok(mut window) = windows.single_mut()
+    //&& let Ok(player_state) = player_state_query.single() {
+    if *player_state == PlayerState::Computer {
+        window.grab_mode = CursorGrabMode::None;
+        window.visible = true;
+        return;
+    }
+    if window.grab_mode != CursorGrabMode::Locked {
+            if shoot_action.contains(ActionEvents::FIRE) {
+            if !active_windoow.is_empty() {
+                return;
             }
-        } else if shoot_action.contains(ActionEvents::START) {
-            avian_pickup_input_writer.write(AvianPickupInput { action: AvianPickupAction::Throw, actor: *avian_pickup_actor });
-            shoot_event_writer.write(shoot::ShootEvent);
-            commands.trigger(ShootEvent);
-        }
-
-        if key.just_pressed(KeyCode::Escape) {
-            //window.grab_mode = CursorGrabMode::None;
-            window.visible = true;
+            window.grab_mode = CursorGrabMode::Locked;
+            window.visible = false;
             for mut controller in &mut controllers {
-                controller.enable_input = false;
+                controller.enable_input = true;
             }
+        }
+    } else if shoot_action.contains(ActionEvents::START) {
+        avian_pickup_input_writer.write(AvianPickupInput { action: AvianPickupAction::Throw, actor: *avian_pickup_actor });
+        shoot_event_writer.write(shoot::ShootEvent);
+        commands.trigger(ShootEvent);
+    }
+
+    if key.just_pressed(KeyCode::Escape) {
+        //window.grab_mode = CursorGrabMode::None;
+        window.visible = true;
+        for mut controller in &mut controllers {
+            controller.enable_input = false;
         }
     }
+    //}
 }
 
+/*
 fn weapon_1(
     _trigger: On<Fire<Weapon1Action>>,
     mut commands: Commands,
@@ -113,7 +122,7 @@ fn weapon_1(
         let path = gltf_assets.get(&gun_assets.uzi).unwrap().scenes[0].path().unwrap();
         let gun = commands.spawn((
                 Transform::from_translation(vec3(0.1, -0.2, -0.5)),
-                SceneRoot(asset_server.load(path)),
+                WorldAssetRoot(asset_server.load(path)),
                 ItemDetails {
                     name: "Uzi".to_string(),
                     description: crate::Description("gun".to_string()),
@@ -145,7 +154,7 @@ fn weapon_2(
         let path = gltf_assets.get(&gun_assets.shotgun).unwrap().scenes[0].path().unwrap();
         let gun = commands.spawn((
                 Transform::from_translation(vec3(0.1, -0.2, -0.5)),
-                SceneRoot(asset_server.load(path)),
+                WorldAssetRoot(asset_server.load(path)),
                 ItemDetails {
                     name: "Shotgun".to_string(),
                     description: crate::Description("gun".to_string()),
@@ -177,7 +186,7 @@ fn weapon_3(
         let path = gltf_assets.get(&gun_assets.sniper).unwrap().scenes[0].path().unwrap();
         let gun = commands.spawn((
                 Transform::from_translation(vec3(0.1, -0.2, -0.5)),
-                SceneRoot(asset_server.load(path)),
+                WorldAssetRoot(asset_server.load(path)),
                 ItemDetails {
                     name: "Sniper".to_string(),
                     description: crate::Description("gun".to_string()),
@@ -209,7 +218,7 @@ fn weapon_4(
         let path = gltf_assets.get(&gun_assets.mp5).unwrap().scenes[0].path().unwrap();
         let gun = commands.spawn((
                 Transform::from_translation(vec3(0.1, -0.2, -0.5)),
-                SceneRoot(asset_server.load(path)),
+                WorldAssetRoot(asset_server.load(path)),
                 ItemDetails {
                     name: "MP5".to_string(),
                     description: crate::Description("gun".to_string()),
@@ -224,3 +233,4 @@ fn weapon_4(
             .add_child(gun);
     }
 }
+*/

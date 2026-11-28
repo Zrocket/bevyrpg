@@ -1,8 +1,8 @@
 use bevy_asset_loader::{asset_collection::AssetCollection, loading_state::{config::ConfigureLoadingState, LoadingState, LoadingStateAppExt}, standard_dynamic_asset::StandardDynamicAssetCollection};
-//use bevy_sun_move::{SkyCenter, TimedSkyConfig, random_stars::StarSpawner};
+use bevy_sun_move::{SkyCenter, TimedSkyConfig, random_stars::StarSpawner};
 
 use crate::{BootStrap, MiscItem, Obstacle};
-use avian3d::{prelude::{ColliderConstructor, CollisionLayers, LayerMask, PhysicsLayer, RigidBody}};
+use avian3d::{prelude::{ColliderConstructor, CollisionLayers, LayerMask, PhysicsLayer, RigidBody, Physics, PhysicsTime}};
 use bevy::{gltf::Gltf, prelude::*};
 
 #[derive(Debug, PhysicsLayer, Default, Component, Reflect)]
@@ -89,7 +89,7 @@ pub struct DALevelAsset {
     level: Handle<Gltf>,
 }
 
-#[derive(AssetCollection, Reflect, Resource, Debug)]
+/*#[derive(AssetCollection, Reflect, Resource, Debug)]
 #[reflect(Resource)]
 pub struct DAGunAssets {
     #[asset(key = "uzi")]
@@ -100,7 +100,7 @@ pub struct DAGunAssets {
     pub sniper: Handle<Gltf>,
     #[asset(key = "mp5")]
     pub mp5: Handle<Gltf>,
-}
+}*/
 
 pub struct BlenderTranslationPlugin;
 impl Plugin for BlenderTranslationPlugin {
@@ -114,15 +114,15 @@ impl Plugin for BlenderTranslationPlugin {
             .register_type::<BlenderProp>()
             .register_type::<BlenderNavmesh>()
             .register_type::<DALevelAsset>()
-            .register_type::<DAGunAssets>()
+            //.register_type::<DAGunAssets>()
             .register_type::<CollisionLayer>()
             .add_message::<ChangeLevelMessage>()
             .add_systems(Update, change_level_message_handler)
             .add_loading_state(
                 LoadingState::new(BootStrap::Preload)
-                    .with_dynamic_assets_file::<StandardDynamicAssetCollection>("gunassets.ron")
+                    //.with_dynamic_assets_file::<StandardDynamicAssetCollection>("gunassets.ron")
                     .with_dynamic_assets_file::<StandardDynamicAssetCollection>("devroom.ron")
-                    .load_collection::<DAGunAssets>()
+                    //.load_collection::<DAGunAssets>()
                     .load_collection::<DALevelAsset>()
             );
     }
@@ -135,6 +135,8 @@ fn change_level_message_handler(
     current_level_query: Query<Entity, With<CurrentLevel>>,
     mut game_state: ResMut<NextState<crate::MetaState>>,
     mut menu_state: ResMut<NextState<crate::MenuState>>,
+    mut gameplay_state: ResMut<NextState<crate::GameState>>,
+    mut physics_time: ResMut<Time<Physics>>,
 ) {
     trace!("SYSTEM: change_level_message_handler");
     for message in change_level_messages.read() {
@@ -147,12 +149,14 @@ fn change_level_message_handler(
         let temp = message.0.clone();
 
         commands.spawn((
-            SceneRoot(asset_server.load(
+            WorldAssetRoot(asset_server.load(
                     GltfAssetLabel::Scene(0).from_asset(temp),
             )),
             CurrentLevel,
         ));
         game_state.set(crate::MetaState::Gameplay);
         menu_state.set(crate::MenuState::Off);
+        gameplay_state.set(crate::GameState::Gameplay);
+        physics_time.unpause();
     }
 }

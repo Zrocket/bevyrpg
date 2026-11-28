@@ -1,20 +1,22 @@
-use crate::{analyzer_ui::AnalyzerUiPlugin, database_ui::DatabaseUiPlugin, widgets::{anchored::AnchoredUiPlugin, floating_window_ordering::FloatingWindowOrderingPlugin, floating_windows::FloatingWindowPlugin, progress_bar::ProgressBarWidgetPlugin}};
+use crate::{analyzer_ui::AnalyzerUiPlugin, /*database_ui::DatabaseUiPlugin,*/ widgets::{anchored::AnchoredUiPlugin, floating_window_ordering::FloatingWindowOrderingPlugin, floating_windows::FloatingWindowPlugin, progress_bar::ProgressBarWidgetPlugin}};
 
 use super::*;
 
 pub mod analyzer_ui;
 pub mod book_ui;
+pub mod bootstrap_ui;
 pub mod crafting_ui;
 pub mod crosshair;
 pub mod database_ui;
 pub mod equip_ui;
 pub mod inventory_ui;
+pub mod palette;
 pub mod status_bar;
 //mod dialog_ui;
 pub mod widgets;
 pub mod menu;
-pub mod palette;
 pub mod quest_ui;
+pub mod rover_ui;
 pub mod inspect;
 pub mod start_menu;
 pub mod game_over;
@@ -28,10 +30,12 @@ use crafting_ui::*;
 //use dialog_ui::*;
 pub use menu::*;
 pub use quest_ui::*;
+pub use rover_ui::*;
 pub use inspect::*;
 pub use start_menu::*;
 pub use game_over::*;
 pub use stats_ui::*;
+use bootstrap_ui::*;
 
 
 #[derive(AssetCollection, Resource, Reflect, Debug)]
@@ -82,7 +86,11 @@ impl Plugin for UiPlugin {
                     FloatingWindowOrderingPlugin,
                     EquipUiPlugin,
                     ProgressBarWidgetPlugin,
-                    DatabaseUiPlugin,
+                    //DatabaseUiPlugin,
+            ))
+            .add_plugins((
+                    RoverUiPlugin,
+                    BootstrapUiPlugin,
             ))
             .add_loading_state(
                 LoadingState::new(BootStrap::Preload)

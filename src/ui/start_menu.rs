@@ -1,6 +1,7 @@
 use bevy::prelude::*;
+use bevy_egui::PrimaryEguiContext;
 
-use crate::{MenuState, MetaState, widgets};
+use crate::{BootStrap, MenuState, MetaState, widgets};
 
 #[derive(Component)]
 #[require(
@@ -8,6 +9,7 @@ use crate::{MenuState, MetaState, widgets};
         ..default()
     },
     Camera3d::default(),
+    //PrimaryEguiContext,
 )]
 pub struct StartMenuCamera;
 
@@ -19,7 +21,7 @@ impl Plugin for StartMenuUiPlugin {
     fn build(&self, app: &mut App) {
        app
            .register_type::<UiStartMenu>()
-           .add_systems(OnEnter(MetaState::MainMenu), spawn_start_menu_camera)
+           .add_systems(OnEnter(BootStrap::Preload), spawn_start_menu_camera)
            .add_systems(OnEnter(MenuState::MainMenu), spawn_start_menu);
     }
 }

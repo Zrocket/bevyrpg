@@ -1,6 +1,24 @@
+//! # Player
+//!
+//! ## Overview
+//! Handles all player centric systems,
+//!
+//! ## Usage
+//! ```no_run
+//! # use bevy::prelude::*;
+//! # use bevyrpg::player::GamePlayerPlugin;
+//! App::new().add_plugins((DefaultPlugins, GamePlayerPlugin));
+//! ```
+//!
+//! ## Related modules
+//! - [`crate::items`]: provides data on all game items
+//! - [`crate::ui::crafting_ui`]: displays [`UiCrafting`]
+
+use std::f32::consts::{FRAC_PI_3, FRAC_PI_4, PI};
+
 use avian_pickup::actor::{AvianPickupActor, AvianPickupActorHoldConfig};
-use avian3d::prelude::{CoefficientCombine, Collider, CollisionLayers, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd, CollisionMargin};
-use bevy::{camera::Exposure, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, pbr::{Atmosphere, AtmosphereSettings, ScatteringMedium}, post_process::bloom::Bloom, prelude::*, render::view::Hdr};
+use avian3d::{math::FRAC_PI_2, prelude::{CoefficientCombine, Collider, CollisionLayers, CollisionMargin, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd}};
+use bevy::{camera::{Exposure, Hdr}, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, light::{Atmosphere, atmosphere::ScatteringMedium}, pbr::AtmosphereSettings, post_process::bloom::Bloom, prelude::*};
 use bevy_egui::PrimaryEguiContext;
 use bevy_flycam::{FlyCam, NoCameraPlayerPlugin};
 use bevy_tnua::{TnuaController, TnuaObstacleRadar, control_helpers::{TnuaBlipReuseAvoidance, TnuaSimpleAirActionsCounter}};
@@ -8,7 +26,7 @@ use bevy_tnua_avian3d::TnuaAvian3dSensorShape;
 use bevy_seedling::spatial::SpatialListener3D;
 use moonshine_save::prelude::Save;
 
-use crate::{BootStrap, CameraConfig, CharacterBundle, CollisionLayer, DeathEvent, Description, Experience, FetchQuest, FloatHeight, GameState, Health, ItemDetails, Mana, MaxHealth, MaxMana, MetaState, PlayerControlScheme, PlayerController, PlayerControllerConfig, PlayerControllerInput, Quest, QuestOf, RayHit, RenderPlayer, Sleep, TnuaPlayerController, Walk, Weight, add_to_inventory_observer, display_equip_event_observer, display_inventory_event_observer, display_quest_event_observer, display_stats_event_observer, drink_event_observer, eat_event_observer, level::DAGunAssets, remove_from_inventory_observer};
+use crate::{BootStrap, CameraConfig, CharacterBundle, CollisionLayer, DeathEvent, Description, Experience, FetchQuest, FloatHeight, GameState, Health, ItemDetails, Mana, MaxHealth, MaxMana, MetaState, PlayerControlScheme, PlayerController, PlayerControllerConfig, PlayerControllerInput, Quest, QuestOf, RayHit, RenderPlayer, Sleep, TnuaPlayerController, Walk, Weight, add_to_inventory_observer, display_equip_event_observer, display_inventory_event_observer, display_quest_event_observer, display_stats_event_observer, drink_event_observer, eat_event_observer, /*level::DAGunAssets,*/ remove_from_inventory_observer};
 
 /// The current state of the player Entity.
 #[derive(Clone, Component, Hash, Debug, Eq, PartialEq, Default, States)]
@@ -97,19 +115,21 @@ pub struct Player;
 #[require(
     Name::new("PlayerCamera"),
     Camera {
+        order: 10000,
         clear_color: ClearColorConfig::Custom(Srgba::rgb(0.0, 0.0, 0.0).into()),
         ..default()
     },
     Camera3d { ..default() },
+    PrimaryEguiContext,
     Projection::Perspective(PerspectiveProjection {
         fov: std::f32::consts::PI / 2.0,
         ..default()
     }),
-    AtmosphereSettings {
+    /*AtmosphereSettings {
         aerial_view_lut_max_distance: 3.2e5,
-        scene_units_to_m: 1e+4,
+        //scene_units_to_m: 1e+4,
         ..Default::default()
-    },
+    },*/
     Hdr,
     Exposure::SUNLIGHT,
     Tonemapping::AcesFitted,
@@ -129,8 +149,13 @@ pub struct PlayerCamera;
 #[reflect(Component)]
 #[require(
     SpotLight {
-        intensity: 1_000_000.0,
-        shadows_enabled: true,
+        intensity: 2_000_000.0,
+        shadow_maps_enabled: false,
+        range: 5000.,
+        radius: 10.0,
+        //inner_angle: FRAC_PI_4 * 0.85,
+        inner_angle: 0.25,
+        outer_angle: 0.45,
         ..default()
     },
 )]
@@ -145,6 +170,7 @@ pub struct PlayerFlashlight;
 #[type_path("api")]
 pub struct PlayerSpawner;
 
+/// Marks a space that detects the player's presence
 #[derive(Component, Reflect, Default)]
 #[reflect(Component)]
 #[type_path("api")]
@@ -174,11 +200,12 @@ impl Plugin for GamePlayerPlugin {
             .register_type::<PlayerSpawner>()
             .register_type::<PlayerTrigger>()
             .add_message::<SpawnPlayerMessage>()
-            .add_systems(Update, spawn_player_observer.run_if(resource_exists::<DAGunAssets>))
+            //.add_systems(Update, spawn_player_observer.run_if(resource_exists::<DAGunAssets>))
+            .add_systems(Update, spawn_player_observer)
             //.add_systems(OnEnter(BootStrap::Postload), init_player)
             .add_systems(OnEnter(MetaState::Gameplay), init_player)
             .add_systems(Update, (
-                    player_forward.run_if(/*in_state(GameState::Gameplay)*/ in_state(CameraState::Player)),
+                    player_forward.run_if(/*in_state(GameState::Gameplay)*/ in_state(CameraState::Player).and_then(in_state(GameState::Gameplay))),
                     check_player_triggers.run_if(in_state(GameState::Gameplay)),
                 )
             );
@@ -186,6 +213,9 @@ impl Plugin for GamePlayerPlugin {
     }
 }
 
+/// [`Player`] on_addd Hook
+///
+/// Adds necissary observers and additional Components for [`Player`]
 fn on_player_add(
     mut world: DeferredWorld,
     context: HookContext,
@@ -233,13 +263,15 @@ fn on_player_camera_add(
 
     world.commands()
         .entity(context.entity)
-        .insert(Atmosphere::earthlike(scattering_mediums_handle))
-        .insert(PrimaryEguiContext);
+        .insert(Atmosphere::earth(scattering_mediums_handle));
+        //.insert(PrimaryEguiContext);
 }
 
 fn init_player(
     mut spawn_player_message_writer: MessageWriter<SpawnPlayerMessage>,
     player_query: Query<Entity, With<Player>>,
+    //pending_load: Option<Res<crate::PendingSaveLoad>>,
+    //world_roots: Query<(), With<DynamicWorldRoot>>,
 ) {
     trace!("SYSTEM: init_player");
     for _player in player_query.iter() {
@@ -253,15 +285,29 @@ fn spawn_player_observer(
     mut commands: Commands,
     mut spawn_player_message_reader: MessageReader<SpawnPlayerMessage>,
     asset_server: Res<AssetServer>,
-    gun_assets: Res<DAGunAssets>,
+    //gun_assets: Res<DAGunAssets>,
     gltf_assets: Res<Assets<Gltf>>,
     player_spawner_query: Query<&GlobalTransform, With<PlayerSpawner>>,
     mut player_camera_query: Query<&mut RenderPlayer, With<PlayerCamera>>,
     mut player_query: Query<Entity, With<Player>>,
+    save_loading: Option<Res<crate::SaveLoadInProgress>>,
 ) {
     trace!("SYSTEM: spawn_player");
 
     for _message in spawn_player_message_reader.read() {
+        if save_loading.is_some() {
+            // The save scene supplies the player; only make sure a camera exists.
+            // on_player_add repoints RenderPlayer at the loaded player.
+            if player_camera_query.is_empty() {
+                let flashlight = commands.spawn(PlayerFlashlight).id();
+                commands
+                    .spawn((RenderPlayer { logical_entity: Entity::PLACEHOLDER }, PlayerCamera))
+                    .add_child(flashlight);
+            }
+            continue;
+        }
+
+
         if let Ok(player) = player_query.single_mut() {
             commands.entity(player).despawn();
         }
@@ -272,15 +318,15 @@ fn spawn_player_observer(
         }
 
         // Gun
-        debug!("Creating Gun");
+        //debug!("Creating Gun");
         //let temp = gun_assets.uzi.clone_weak();
-        let uzi = gltf_assets.get(&gun_assets.uzi).unwrap().scenes[0].path().unwrap();
+        //let uzi = gltf_assets.get(&gun_assets.uzi).unwrap().scenes[0].path().unwrap();
         //let temp = uzi.scenes[0].path().unwrap();
-        let gun = commands
+        /*let gun = commands
             .spawn((
                 Transform::from_translation(vec3(0.1, -0.2, -0.5)),
                 //SceneRoot(asset_server.load("guns/uzi.glb#Scene0")),
-                SceneRoot(asset_server.load(uzi)),
+                WorldAssetRoot(asset_server.load(uzi)),
                 ItemDetails {
                     name: "gun".to_string(),
                     description: Description("gun".to_string()),
@@ -289,7 +335,7 @@ fn spawn_player_observer(
                 Name::new("gun"),
                 ActiveWeapon,
             ))
-            .id();
+            .id();*/
 
 
         // Player
@@ -339,18 +385,26 @@ fn toggle_player_noclip(
     mut player_query: Query<(Entity, &mut PlayerState), With<Player>>,
     mut player_camera_query: Query<Entity, With<PlayerCamera>>,
 ) {
-    if let Ok((player_entity, mut player_state)) = player_query.single_mut()
-    && let Ok(player_camera) = player_camera_query.single_mut() {
-        if *player_state == PlayerState::NoClip {
-            commands.entity(player_camera).remove::<FlyCam>();
-            commands.entity(player_entity).insert(Collider::capsule(0.1, 0.5));
-            *player_state = PlayerState::Grounded;
-        } else {
-            commands.entity(player_entity).remove::<Collider>();
-            commands.entity(player_camera).insert(FlyCam);
-            *player_state = PlayerState::NoClip;
-        }
+    let Ok((player_entity, mut player_state)) = player_query.single_mut() else {
+        error!("toggle_player_noclip: Failed to query Player Entity and PlayerState");
+        return;
+    };
+    let Ok(player_camera) = player_camera_query.single_mut() else {
+        error!("toggle_player_noclip: Failed to query PlayeyrCamera Entity");
+        return;
+    };
+    //if let Ok((player_entity, mut player_state)) = player_query.single_mut()
+    //&& let Ok(player_camera) = player_camera_query.single_mut() {
+    if *player_state == PlayerState::NoClip {
+        commands.entity(player_camera).remove::<FlyCam>();
+        commands.entity(player_entity).insert(Collider::capsule(0.1, 0.5));
+        *player_state = PlayerState::Grounded;
+    } else {
+        commands.entity(player_entity).remove::<Collider>();
+        commands.entity(player_camera).insert(FlyCam);
+        *player_state = PlayerState::NoClip;
     }
+    //}
 }
 
 fn player_forward(
@@ -358,11 +412,20 @@ fn player_forward(
     mut player_transform: Query<&mut Transform, With<Player>>,
 ) {
     trace!("SYSTEM: player_forward");
-    if let Ok(cam_transform) = cam_transform.single() &&
-        let Ok(mut player_transform) = player_transform.single_mut() {
-            let forward = cam_transform.forward();
-            player_transform.look_to(*forward, Vec3::Y);
-    }
+    let Ok(cam_transform) = cam_transform.single() else {
+        error!("player_forward: Failed to query PlayerCamera");
+        return;
+    };
+    let Ok(mut player_transform) = player_transform.single_mut() else {
+        error!("player_forward: Failed to query Player Transform");
+        return;
+    };
+
+    //if let Ok(cam_transform) = cam_transform.single() &&
+    //    let Ok(mut player_transform) = player_transform.single_mut() {
+    let forward = cam_transform.forward();
+    player_transform.look_to(*forward, Vec3::Y);
+    //}
 }
 
 fn check_player_triggers(

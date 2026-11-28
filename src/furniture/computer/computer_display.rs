@@ -67,12 +67,6 @@ impl FromWorld for MyProcGenMaterial {
 #[derive(Resource)]
 pub struct ComputerScreenMaterial(pub Handle<StandardMaterial>);
 
-fn poll_screen_material_loaded(
-    mut commands: Commands,
-    models: Res<Assets<Gltf>>,
-) {
-}
-
 #[derive(Debug, Clone, Component, Reflect)]
 #[reflect(Component)]
 #[require(
@@ -90,7 +84,7 @@ fn poll_screen_material_loaded(
         brightness: 5.0,
         edges_transition_size: 0.025,
         channels_mask_min: 0.0,
-    }
+    },
 )]
 #[component(on_add = on_computer_texture_cam_add)]
 pub struct ComputerTextureCam;

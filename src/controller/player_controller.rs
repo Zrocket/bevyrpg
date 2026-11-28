@@ -4,12 +4,13 @@ use avian3d::{math::{AdjustPrecision, Vector3}, prelude::RigidBodyDisabled};
 use bevy::{input::mouse, prelude::*};
 use bevy_enhanced_input::{action::Action, prelude::{ActionEvents, Start}};
 use bevy_tnua::{
-    TnuaControllerPlugin, TnuaObstacleRadar, TnuaScheme, TnuaUserControlsSystems, builtins::{TnuaBuiltinClimb, TnuaBuiltinCrouch, TnuaBuiltinDash, TnuaBuiltinJump, TnuaBuiltinKnockback, TnuaBuiltinWalk, TnuaBuiltinWallSlide}, control_helpers::{TnuaAirActionDefinition, TnuaAirActionsTracker, TnuaBlipReuseAvoidance, TnuaHasTargetEntity, TnuaSimpleAirActionsCounter}, controller::TnuaController, math::{AsF32, Float}, radar_lens::{TnuaBlipSpatialRelation, TnuaRadarLens}
+    TnuaControllerPlugin, TnuaObstacleRadar, TnuaScheme, TnuaUserControlsSystems, builtins::{TnuaBuiltinClimb, TnuaBuiltinClimbConfig, TnuaBuiltinCrouch, TnuaBuiltinCrouchConfig, TnuaBuiltinDash, TnuaBuiltinDashConfig, TnuaBuiltinJump, TnuaBuiltinJumpConfig, TnuaBuiltinKnockback, TnuaBuiltinWalk, TnuaBuiltinWalkConfig, TnuaBuiltinWallSlide, TnuaBuiltinWallSlideConfig}, control_helpers::{TnuaAirActionDefinition, TnuaAirActionsTracker, TnuaBlipReuseAvoidance, TnuaHasTargetEntity, TnuaSimpleAirActionsCounter}, controller::TnuaController, math::{AsF32, Float}, radar_lens::{TnuaBlipSpatialRelation, TnuaRadarLens}
 };
 use bevy_tnua_avian3d::{TnuaAvian3dPlugin, TnuaSpatialExtAvian3d};
 use chill_bevy_console::console_closed;
+use bevy_tnua_physics_integration_layer::math::float_consts;
 
-use crate::{CameraState, CrouchAction, DownAction, FlashlightAction, JumpAction, LookAction, MovementAction, ObstacleQueryHelper, Player, PlayerFlashlight, PlayerState, RunAction, UpAction};
+use crate::{CameraState, CrouchAction, DownAction, FlashlightAction, JumpAction, LookAction, MovementAction, ObstacleQueryHelper, Player, PlayerFlashlight, PlayerState, RunAction, UpAction, controller::player_controller};
 
 // Used as padding by camera pitching (up/down) to avoid spooky math problems
 const ANGLE_EPSILON: f32 = 0.001953125;
@@ -18,6 +19,9 @@ const ANGLE_EPSILON: f32 = 0.001953125;
 const _GROUNDED_DISTANCE: f32 = 0.125;
 
 const _SLIGHT_SCALE_DOWN: f32 = 0.9375;
+
+#[derive(Resource)]
+pub struct MouseSensitivity(pub f32);
 
 #[derive(Component)]
 pub struct PlayerController {
@@ -38,6 +42,17 @@ impl Default for PlayerController {
     }
 }
 
+fn update_sensitivity(
+    mut player_controller_query: Query<&mut PlayerController>,
+    mouse_sensitivity: Res<MouseSensitivity>,
+) {
+    if let Ok(mut player_controller) = player_controller_query.single_mut() {
+        player_controller.sensitivity = mouse_sensitivity.0;
+        println!("MOUSE SENNS: {:?}", mouse_sensitivity.0);
+        println!("PLAYYER SENNS: {:?}", player_controller.sensitivity);
+    }
+}
+
 #[derive(TnuaScheme)]
 #[scheme(basis = TnuaBuiltinWalk)]
 pub enum PlayerControlScheme {
@@ -52,6 +67,47 @@ pub enum PlayerControlScheme {
         Entity,
         Vector3,
     ),
+}
+
+impl Default for PlayerControlSchemeConfig {
+    fn default() -> Self {
+         PlayerControlSchemeConfig {
+            basis: TnuaBuiltinWalkConfig {
+                speed: 10.0,
+                float_height: 1.5,
+                max_slope: float_consts::FRAC_PI_8,
+                ..default()
+            },
+            jump: TnuaBuiltinJumpConfig {
+                height: 2.0,
+                ..default()
+            },
+            crouch: TnuaBuiltinCrouchConfig {
+                float_offset: -0.7,
+                ..default()
+            },
+            dash: TnuaBuiltinDashConfig {
+                horizontal_distance: 5.0,
+                ..default()
+            },
+            knockback: Default::default(),
+            wall_slide: TnuaBuiltinWallSlideConfig {
+                maintain_distance: Some(0.7),
+                ..default()
+            },
+            wall_jump: TnuaBuiltinJumpConfig {
+                height: 4.0,
+                takeoff_extra_gravity: 90.0, // 3 times the default
+                takeoff_above_velocity: 0.0,
+                horizontal_distance: 2.0,
+                ..default()
+            },
+            climb: TnuaBuiltinClimbConfig {
+                climb_speed: 10.0,
+                ..default()
+            },
+        }
+    }
 }
 
 impl TnuaAirActionDefinition for PlayerControlScheme {
@@ -130,6 +186,7 @@ pub struct PlayerControllerPlugin;
 impl Plugin for PlayerControllerPlugin {
     fn build(&self, app: &mut App) {
         app
+            .insert_resource(MouseSensitivity(0.01))
             .add_observer(toggle_flashlight)
             .add_plugins(TnuaAvian3dPlugin::new(FixedUpdate))
             .add_plugins(TnuaControllerPlugin::<PlayerControlScheme>::new(FixedUpdate))
@@ -138,6 +195,7 @@ impl Plugin for PlayerControllerPlugin {
             (
                 player_controller_input.run_if(console_closed),
                 player_controller_look.run_if(console_closed),
+                update_sensitivity,
             )
             .chain()
         )
@@ -154,6 +212,7 @@ pub fn player_controller_input(
     run_action: Single<&ActionEvents, With<Action<RunAction>>>,
     mut mouse_events_reader: MessageReader<mouse::MouseMotion>,
     mut player_controller_query: Query<(&PlayerController, &mut PlayerControllerInput)>,
+    mouse_sensitivity: Res<MouseSensitivity>,
 ) {
     for (player_controller, mut player_input) in player_controller_query
         .iter_mut()
@@ -166,7 +225,8 @@ pub fn player_controller_input(
                 } else {
                     for mouse_event in mouse_events_reader.read() {
                         mouse_delta += mouse_event.delta;
-                        mouse_delta *= player_controller.sensitivity;
+                        //mouse_delta *= player_controller.sensitivity;
+                        mouse_delta *= mouse_sensitivity.0;
                     }
                 }
 
@@ -206,6 +266,8 @@ fn toggle_flashlight(
         } else {
             flashlight.intensity = 0.;
         }
+    } else {
+        error!("toggle_flashlight: Failed to query PlayerFlashlight SpotLight");
     }
 }
 
@@ -389,7 +451,7 @@ pub fn tnua_player_input(
                     .unwrap()
                 {
                     Ordering::Less => {
-                        if tnua_controller.is_airborne().unwrap() {
+                        if tnua_controller.is_airborne().unwrap_or(false) {
                             let extent = blip
                                 .probe_extent_from_closest_point(-Dir3::Y, LOOK_ABOVE_OR_BELOW);
                             if extent < 0.9 * LOOK_ABOVE_OR_BELOW {

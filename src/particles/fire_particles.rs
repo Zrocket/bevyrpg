@@ -1,12 +1,10 @@
-use avian3d::prelude::*;
-use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*};
+use avian3d::collision::collision_events::{CollisionEventsEnabled, CollisionStart};
+use bevy::{ecs::{world::DeferredWorld, lifecycle::HookContext}, prelude::*};
 use bevy_hanabi::{AccelModifier, Attribute, ColorBlendMask, ColorOverLifetimeModifier, EffectAsset, EffectMaterial, ExprWriter, OrientModifier, ParticleEffect, ParticleTextureModifier, ScalarType, SetAttributeModifier, SetPositionSphereModifier, SetVelocitySphereModifier, SizeOverLifetimeModifier, SpawnerSettings};
 use bevy_seedling::{prelude::SpatialBasicNode, sample::SamplePlayer, sample_effects};
 
-use crate::{DamageEvent, Health};
-
 #[derive(Resource)]
-pub struct FireEffectResource(Handle<EffectAsset>);
+pub struct FireEffectResource(pub Handle<EffectAsset>);
 
 impl FromWorld for FireEffectResource {
     fn from_world(world: &mut World) -> Self {
@@ -14,7 +12,6 @@ impl FromWorld for FireEffectResource {
 
         // Define a color gradient from red to transparent black
         let mut color_gradient = bevy_hanabi::Gradient::new();
-        //color_gradient.add_key(0.0, Vec4::new(1., 1., 1., 1.));
         color_gradient.add_key(0.0, Vec4::new(1., 0., 0., 1.));
         color_gradient.add_key(1.0, Vec4::new(1., 0.5, 0., 0.));
 
@@ -115,7 +112,7 @@ impl FromWorld for FireEffectResource {
 }
 
 #[derive(Resource)]
-pub struct SmokeEffectResource(Handle<EffectAsset>);
+pub struct SmokeEffectResource(pub Handle<EffectAsset>);
 
 impl FromWorld for SmokeEffectResource {
     fn from_world(world: &mut World) -> Self {
@@ -201,6 +198,17 @@ impl FromWorld for SmokeEffectResource {
     }
 }
 
+pub struct FireParticlePlugin;
+impl Plugin for FireParticlePlugin {
+    fn build(&self, app: &mut App) {
+       app
+           .register_type::<ParticleTester>()
+           .register_type::<Flamable>()
+           .init_resource::<FireEffectResource>()
+           .init_resource::<SmokeEffectResource>();
+    }
+}
+
 #[derive(Component, Reflect)]
 #[reflect(Component)]
 #[require(
@@ -210,27 +218,6 @@ impl FromWorld for SmokeEffectResource {
 #[component(on_add = on_particle_tester_add)]
 #[type_path("api")]
 pub struct ParticleTester;
-
-#[derive(Component, Reflect)]
-#[reflect(Component)]
-#[require(
-    CollisionEventsEnabled,
-)]
-#[type_path("api")]
-pub struct Flamable;
-
-pub struct ParticlePlugin;
-impl Plugin for ParticlePlugin {
-    fn build(&self, app: &mut App) {
-       app
-           .register_type::<ParticleTester>()
-           .register_type::<Flamable>()
-           .init_resource::<FireEffectResource>()
-           .init_resource::<SmokeEffectResource>();
-           //.add_systems(Startup, smoke_effect)
-           //.add_systems(Startup, fire_effect);
-    }
-}
 
 fn on_particle_tester_add(
     mut world: DeferredWorld,
@@ -266,17 +253,24 @@ fn on_particle_tester_add(
         .observe(fire_collision_observer);
 }
 
+#[derive(Component, Reflect)]
+#[reflect(Component)]
+#[require(
+    CollisionEventsEnabled,
+)]
+#[type_path("api")]
+pub struct Flamable;
+
 fn fire_collision_observer(
     trigger: On<CollisionStart>,
     mut commands: Commands,
     flamable_query: Query<Entity, (With<Flamable>, Without<ParticleTester>)>,
-    character_query: Query<Entity, With<Health>>,
+    character_query: Query<Entity, With<crate::Health>>,
 ) {
     if let Ok(flamable_entity) = flamable_query.get(trigger.event().collider2) {
         commands.entity(flamable_entity)
             .insert(ParticleTester);
         } else if let Ok(character_entity) = character_query.get(trigger.event().collider2) {
-            println!("AAAAAAAAAAAAA");
-            commands.entity(character_entity).trigger(|entity| DamageEvent { entity, ammount: 10 });
+            commands.entity(character_entity).trigger(|entity| crate::DamageEvent { entity, ammount: 10 });
         }
 }

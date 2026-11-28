@@ -1,10 +1,10 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::{action::InputAction, prelude::{Fire, Start}};
-use bevy_seedling::{SeedlingPlugin, pool::SamplerPool, prelude::{PoolLabel, Volume}, sample::SamplePlayer};
+use bevy_seedling::{SeedlingPlugins, pool::SamplerPool, prelude::{PoolLabel, Volume}, sample::SamplePlayer};
 use bevy_tnua::TnuaController;
 use rand::random_range;
 
-use crate::{FlashlightAction, JumpAction, MovementAction, Player, PlayerControlScheme, RunAction};
+use crate::{FlashlightAction, JumpAction, MovementAction, Player, PlayerControlScheme, PlayerState, RunAction};
 
 /// Constructor for taking a user-presented control value and converting it to a volume.
 #[derive(Debug, Clone, Copy)]
@@ -83,7 +83,7 @@ impl Plugin for AudioPlugin {
     fn build(&self, app: &mut App) {
        app
            .register_type::<VolumeSettings>()
-           .add_plugins(SeedlingPlugin::default())
+           .add_plugins(SeedlingPlugins)
            .add_systems(Startup, init_audio)
            .add_observer(walk_audio::<MovementAction>)
            .add_observer(jump_audio)
@@ -111,11 +111,20 @@ fn walk_audio<T: InputAction>(
     asset_server: Res<AssetServer>,
     pool_query: Query<&SamplePlayer, With<MovementPool>>,
     tnua_query: Query<&TnuaController<PlayerControlScheme>, With<Player>>,
+    player_query: Query<&PlayerState, With<Player>>,
 ) {
     if pool_query.single().is_ok() {
         return;
     } else if let Ok(tnua_controller) = tnua_query.single()
-    && tnua_controller.is_airborne().unwrap() {
+    && tnua_controller.is_airborne().unwrap_or(true) {
+        return;
+    }
+    let Ok(player_state) = player_query.single() else {
+        error!("walk_audio: Failed to query PlayerState for Player");
+        return;
+    };
+
+    if *player_state != PlayerState::Grounded {
         return;
     }
 

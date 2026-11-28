@@ -1,4 +1,4 @@
-use bevy::{asset::RenderAssetUsages, camera::RenderTarget, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
+use bevy::{asset::RenderAssetUsages, camera::{Exposure, RenderTarget}, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{render_resource::{TextureDimension, TextureFormat, TextureUsages}, view::{ColorGrading, ColorGradingGlobal}}};
 use bevy_landmass::{AgentTarget3d};
 use avian3d::{prelude::{Collider, SpatialQuery, SpatialQueryFilter}};
 
@@ -9,7 +9,7 @@ mod movement;
 pub use attachment::*;
 pub use movement::*;
 
-use crate::{GameState, InteractionEvent, MetaState, TnuaRoverController, add_to_inventory_observer, level::CollisionLayer, Interactable, container_interaction_observer, display_inventory_event_observer};
+use crate::{GameState, Interactable, InteractionEvent, MetaState, TnuaRoverController, add_to_inventory_observer, container_interaction_observer, display_rover_ui, level::CollisionLayer, remove_from_inventory_observer};
 
 #[derive(EntityEvent)]
 pub struct RoverRecallEvent {
@@ -40,7 +40,7 @@ pub struct RoverSpawnedMessage;
 #[require(
     SpotLight {
         intensity: 1_000_000_000.0,
-        shadows_enabled: true,
+        shadow_maps_enabled: true,
         ..default()
     },
 )]
@@ -60,10 +60,13 @@ fn on_rover_pickup_zone_add(
 ) {
     let mut meshes = world.resource_mut::<Assets<Mesh>>();
     let mesh = meshes.add(Cuboid::new(3.0, 1.0, 2.0));
+    //let mut materials = world.resource_mut::<Assets<StandardMaterial>>();
+    //let material = materials.add(Color::BLACK);
 
     world.commands()
         .entity(context.entity)
         .insert(Mesh3d(mesh));
+        //.insert(MeshMaterial3d(material));
 }
 
 #[derive(Component, Reflect)]
@@ -89,6 +92,10 @@ fn on_rover_camrea_add(
                 //clear_color: Color::WHITE.into(),
                 ..default()
             },
+            Exposure {
+                ev100: 5.0,
+            },
+            //PrimaryEguiContext,
             RenderTarget::Image(render_image.into()),
             ColorGrading {
                 global: ColorGradingGlobal {
@@ -106,7 +113,8 @@ fn on_rover_camrea_add(
     TnuaRoverController,
     RoverMovementInput,
     AgentTarget3d,
-    Collider::cuboid(0.5, 0.5, 0.5),
+    //Collider::cuboid(0.5, 0.5, 0.5),
+    Collider::capsule(0.1, 0.5),
     Interactable,
     Name::new("Rover"),
     //RoverAttachments,
@@ -136,42 +144,79 @@ fn on_rover_add(
         //.insert(related!(RoverAttachments[
         //        (FoamGunAttachment),
         //]))
+        //.insert(related!(RoverAttachments[
+        //        (SampleDrillAttachment),
+        //]))
         .insert(related!(RoverAttachments[
-                (SampleDrillAttachment),
+                (ApplicatorAttachment(None)),
         ]))
         .add_child(rover_camera)
         .observe(on_rover_forward_observer)
+        .observe(on_rover_forward_stop_observer)
         .observe(on_rover_backward_observer)
+        .observe(on_rover_backward_stop_observer)
         .observe(on_rover_left_observer)
+        .observe(on_rover_left_stop_observer)
         .observe(on_rover_right_observer)
+        .observe(on_rover_right_stop_observer)
         .observe(add_to_inventory_observer::<Rover>)
+        .observe(remove_from_inventory_observer::<Rover>)
         .observe(on_rover_interact_observer)
         .observe(on_rover_recall_observer)
         .observe(container_interaction_observer)
-        .observe(display_inventory_event_observer)
+        .observe(display_rover_ui)
         .observe(on_rover_camera_up_observer)
-        .observe(on_rover_camera_down_observer);
+        .observe(on_rover_camera_up_stop_observer)
+        .observe(on_rover_camera_down_observer)
+        .observe(on_rover_camera_down_stop_observer)
+        //.observe(switch_rover_attachment_observer)
+        .observe(switch_rover_attachment_observer2);
 
     world.write_message_default::<RoverSpawnedMessage>();
+}
+
+fn switch_rover_attachment_observer(
+    trigger: On<SwitchRoveerAttachmentEvent>,
+    mut commands: Commands,
+    mut rover_query: Query<Entity, With<crate::Rover>>,
+) {
+    if let Ok(rover_entity) = rover_query.single_mut() {
+        commands.entity(rover_entity)
+            .remove::<RoverAttachments>();
+        match trigger.event().attachment {
+            Attachment::Applicator => {
+                commands.entity(rover_entity).insert(related!(RoverAttachments[(ApplicatorAttachment(None))]));
+            }
+            Attachment::Drill => {
+                commands.entity(rover_entity).insert(related!(RoverAttachments[(SampleDrillAttachment)]));
+            }
+            Attachment::FoamGun => {
+                commands.entity(rover_entity).insert(related!(RoverAttachments[(FoamGunAttachment)]));
+            }
+        }
+    } else {
+        error!("switch_rover_attachment_observer: Failed to query rover");
+    }
+}
+
+fn switch_rover_attachment_observer2(
+    trigger: On<crate::SwitchRoveerAttachmentEvent2>,
+    mut commands: Commands,
+    mut rover_query: Query<Entity, With<crate::Rover>>,
+) {
+    if let Ok(rover_entity) = rover_query.single_mut() {
+        commands.entity(rover_entity)
+            .remove::<RoverAttachments>();
+        commands.entity(trigger.attachment).insert(AttachedToRover(rover_entity));
+    } else {
+        error!("switch_rover_attachment_observer: Failed to query rover");
+    }
 }
 
 fn spawn_rover(
     mut spawn_rover_message_writer: MessageWriter<SpawnRoverMessage>,
 ) {
     spawn_rover_message_writer.write(SpawnRoverMessage);
-
-    /*let pickup_zone = commands.spawn((
-            RoverPickupZone,
-            //MeshMaterial3d(materials.add(Color::BLACK)),
-    )).id();
-
-    commands.spawn((
-            Rover,
-            Transform::from_xyz(15.0, 1.75, 15.0),
-            Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
-            MeshMaterial3d(materials.add(Color::WHITE)),
-    ))
-    .add_child(pickup_zone);*/
 }
 
 fn spawn_rover_observer(
@@ -181,13 +226,18 @@ fn spawn_rover_observer(
     mut rover_query: Query<Entity, With<Rover>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    save_loading: Option<Res<crate::SaveLoadInProgress>>,
 ) {
     trace!("OBSERVER: spawn_rover_observer");
 
     for _message in spawn_rover_message_reader.read() {
+        if save_loading.is_some() {
+            continue;
+        }
         if let Ok(rover) = rover_query.single_mut() {
             commands.entity(rover).despawn();
         }
+
         let mut spawn_point = Transform::from_xyz(0.0, 50.0, 0.0);
 
         if let Ok(rover_spawner) = rover_spawner_query.single() {
@@ -229,14 +279,18 @@ impl FromWorld for RoverCamreaRenderImage {
     }
 }
 
-fn test_rover_interact(
+fn test_rover_switch_attachment(
     rover_query: Query<Entity, With<Rover>>,
     mut commands: Commands,
     key: Res<ButtonInput<KeyCode>>,
 ) {
-    if let Ok(rover_entity) = rover_query.single()
-    && key.just_pressed(KeyCode::KeyP) {
-        commands.entity(rover_entity).trigger(|entity| RoverInteractEvent { entity });
+    let Ok(rover_entity) = rover_query.single() else {
+        error!("test_rover_switch_attachment: Failed to query Entity for Rover");
+        return;
+    };
+
+    if key.just_pressed(KeyCode::KeyP) {
+        commands.entity(rover_entity).trigger(|entity| SwitchRoveerAttachmentEvent { entity, attachment: Attachment::FoamGun });
     }
 }
 
@@ -252,7 +306,7 @@ impl Plugin for RoverPlugin {
             .add_systems(OnEnter(MetaState::Gameplay), spawn_rover)
             .add_systems(Update, (
                     apply_rover_movement.run_if(in_state(GameState::Gameplay)),
-                    test_rover_interact.run_if(in_state(GameState::Gameplay)),
+                    test_rover_switch_attachment.run_if(in_state(GameState::Gameplay)),
                     spawn_rover_observer,
                     dart_timer.run_if(in_state(GameState::Gameplay)),
             ));
@@ -266,17 +320,25 @@ fn on_rover_interact_observer(
     trigger_query: Query<&GlobalTransform, With<RoverPickupZone>>,
     rover_query: Query<Entity, With<Rover>>,
 ) {
-    if let Ok(trigger_transform) = trigger_query.single()
-    && let Ok(rover_entity) = rover_query.single() {
-        let temp = spatial_query.shape_intersections(
-            &Collider::cuboid(1.0, 1.0, 2.0),
-            trigger_transform.translation(),
-            trigger_transform.rotation(),
-            &SpatialQueryFilter::from_mask(CollisionLayer::Prop)
-        );
-        if !temp.is_empty() {
-            commands.entity(temp[0]).trigger(|entity| InteractionEvent { entity, actor: rover_entity });
-        }
+    let Ok(trigger_transform) = trigger_query.single() else {
+        error!("on_rover_interact_observer: Failed to query GlobalTransform for RoverPickupZone");
+        return;
+    };
+    let Ok(rover_entity) = rover_query.single() else {
+        error!("on_rover_interact_observer: Faileid to query Entity for Rover");
+        return;
+    };
+    println!("MMMMMMMMMMMMMMMMMMMm");
+
+    let temp = spatial_query.shape_intersections(
+        &Collider::cuboid(1.0, 1.0, 2.0),
+        trigger_transform.translation(),
+        trigger_transform.rotation(),
+        &SpatialQueryFilter::from_mask(CollisionLayer::Prop)
+    );
+    println!("SPATIAL: {:?}", temp);
+    if !temp.is_empty() {
+        commands.entity(temp[0]).trigger(|entity| InteractionEvent { entity, actor: rover_entity });
     }
 }
 
@@ -288,9 +350,14 @@ fn on_rover_drop_observer(
     rover_query: Query<Entity, With<Rover>>,
 ) {
     trace!("OBSERVER: on_rover_drop_observer");
-    if let Ok(trigger_transform) = trigger_query.single()
-    && let Ok(rover_entity) = rover_query.single() {
-    }
+    let Ok(trigger_transform) = trigger_query.single() else {
+        error!("on_rover_drop_observer: Failed to query GlobalTransform for RoverPickupZone");
+        return;
+    };
+    let Ok(rover_entity) = rover_query.single() else {
+        error!("on_rover_drop_observer: Failed to query Entity for Rover");
+        return;
+    };
 }
 
 fn on_rover_recall_observer(
