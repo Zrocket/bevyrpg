@@ -125,14 +125,16 @@ fn spawn_sound_settings_menu(
 }
 
 fn back_to_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Settings);
 }
 
 fn lower_volume<F: QueryFilter>(
-    _on: On<Pointer<Click>>,
+    //_on: On<Pointer<Click>>,
+    _on: On<PointerClick>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut volume: Single<&mut VolumeNode, F>,
@@ -147,7 +149,8 @@ fn lower_volume<F: QueryFilter>(
 }
 
 fn raise_volume<F: QueryFilter>(
-    _on: On<Pointer<Click>>,
+    //_on: On<Pointer<Click>>,
+    _on: On<PointerClick>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut volume: Single<&mut VolumeNode, F>,

@@ -19,11 +19,13 @@ impl DissolveMaterial {
 
 impl MaterialExtension for DissolveMaterial {
     fn prepass_fragment_shader() -> ShaderRef {
-        "shaders/dissolve_material_prepass1.wgsl".into()
+        //"shaders/dissolve_material_prepass1.wgsl".into()
+        "shaders/dissolve_material_prepass1.wesl".into()
     }
 
     fn fragment_shader() -> ShaderRef {
-        "shaders/dissolve_material1.wgsl".into()
+        //"shaders/dissolve_material1.wgsl".into()
+        "shaders/dissolve_material1.wesl".into()
         //"shaders/test.wesl".into()
     }
 

@@ -38,7 +38,8 @@ fn on_weapon_add(
 }
 
 fn weapon_interaction_observer(
-    trigger: On<InteractionEvent, Weapon>
+    //trigger: On<InteractionEvent, Weapon>
+    trigger: On<InteractionEvent>
 ) {
     trace!("OBSERVER: weapon_interaction_observer");
     let _actor = trigger.event().actor;

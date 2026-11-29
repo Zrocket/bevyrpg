@@ -54,7 +54,8 @@ fn spawn_settings_menu(
 }
 
 fn exit_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     meta_state: Res<State<MetaState>>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
@@ -66,42 +67,48 @@ fn exit_settings_menu(
 }
 
 fn enter_sound_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::SoundSettings);
 }
 
 fn enter_load_game_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::LoadGame);
 }
 
 fn enter_save_game_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::SaveGame);
 }
 
 fn enter_video_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::VideoSettings);
 }
 
 fn enter_controller_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::ControllerSettings);
 }
 
 fn enter_gameplay_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::GameplaySettings);

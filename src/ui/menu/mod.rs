@@ -52,14 +52,16 @@ fn spawn_pause_menu(
 }
 
 fn enter_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Settings);
 }
 
 fn enter_pause_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Credits);

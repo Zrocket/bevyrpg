@@ -236,7 +236,8 @@ fn sync_inventory_ui(
 }
 
 fn transfer_item_observer(
-    trigger: On<Pointer<DragDrop>>,
+    //trigger: On<Pointer<DragDrop>>,
+    trigger: On<PointerDragDrop>,
     mut commands: Commands,
     owner_query: Query<&Owner>,
     invref_query: Query<&InvRef>,
@@ -266,7 +267,8 @@ fn transfer_item_observer(
 }
 
 fn inventory_tooltip_observer(
-    trigger: On<Pointer<Over>>,
+    //trigger: On<Pointer<Over>>,
+    trigger: On<PointerOver>,
     mut commands: Commands,
     item_query: Query<&ItemDetails>,
     owner_query: Query<&Owner>,
@@ -309,7 +311,8 @@ fn inventory_tooltip_observer(
 }
 
 fn inventory_tooltip_unhover_observer(
-    trigger: On<Pointer<Out>>,
+    //trigger: On<Pointer<Out>>,
+    trigger: On<PointerOut>,
     mut commands: Commands
 ) {
     trace!("OBSERVER: inventory_tooltip_unhover_observer");
@@ -317,7 +320,8 @@ fn inventory_tooltip_unhover_observer(
 }
 
 fn inventory_item_drowpdown_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     dropdown_query: Query<Entity, With<DropdownMenu>>,
 ) {
@@ -394,7 +398,8 @@ fn despawn_item_dropdown_observer(
 }
 
 fn on_item_icon_leave(
-    trigger: On<Pointer<Leave>>,
+    //trigger: On<Pointer<Leave>>,
+    trigger: On<PointerLeave>,
     mut dropdown_state_query: Query<&mut DropDownHoverState>,
 ) {
     let Ok(mut dropdown_state) = dropdown_state_query.single_mut() else {
@@ -405,7 +410,8 @@ fn on_item_icon_leave(
 }
 
 fn on_item_icon_enter(
-    trigger: On<Pointer<Enter>>,
+    //trigger: On<Pointer<Enter>>,
+    trigger: On<PointerEnter>,
     mut dropdown_state_query: Query<&mut DropDownHoverState>,
 ) {
     let Ok(mut dropdown_state) = dropdown_state_query.single_mut() else {
@@ -416,7 +422,8 @@ fn on_item_icon_enter(
 }
 
 fn on_dropdown_menu_leave(
-    trigger: On<Pointer<Leave>>,
+    //trigger: On<Pointer<Leave>>,
+    trigger: On<PointerLeave>,
     mut dropdown_state_query: Query<&mut DropDownHoverState>,
 ) {
     let Ok(mut dropdown_state) = dropdown_state_query.single_mut() else {
@@ -427,7 +434,8 @@ fn on_dropdown_menu_leave(
 }
 
 fn on_dropdown_menu_enter(
-    trigger: On<Pointer<Enter>>,
+    //trigger: On<Pointer<Enter>>,
+    trigger: On<PointerEnter>,
     mut dropdown_state_query: Query<&mut DropDownHoverState>,
 ) {
     let Ok(mut dropdown_state) = dropdown_state_query.single_mut() else {
@@ -504,7 +512,8 @@ fn drop_item_button_observer(
 
 #[allow(clippy::complexity)]
 fn drop_item_button_observer2(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     parent_query: Query<&ChildOf>,
     childmenu_query:  Query<&ChildMenu>,
@@ -575,7 +584,8 @@ fn drop_item_button_observer2(
 }
 
 fn use_item_button_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     parent_query: Query<&ChildOf>,
     owner_query: Query<&Owner>,

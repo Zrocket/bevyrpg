@@ -1,4 +1,4 @@
-use bevy::{app::Plugin, ecs::{component::Component, entity::Entity, event::EntityEvent, hierarchy::ChildOf, observer::On, query::With, system::{Commands, Query}}, picking::events::{Pointer, Press}, platform::collections::HashSet};
+use bevy::{app::Plugin, ecs::{component::Component, entity::Entity, event::EntityEvent, hierarchy::ChildOf, observer::On, query::With, system::{Commands, Query}}, picking::events::{Pointer, PointerPress}, platform::collections::HashSet};
 
 /// If contents of entity are interacted with, focus should be kept
 /// for given focus parent entity and its parents recursively
@@ -69,7 +69,8 @@ fn should_close_current_tree_observer(
 }
 
 fn update_should_close(
-    pointer: On<Pointer<Press>>,
+    //pointer: On<Pointer<Press>>,
+    pointer: On<PointerPress>,
     should_close: Query<Entity, With<FocusDetectShouldClose>>,
     focus_parents: Query<&FocusParernt>,
     child_of: Query<&ChildOf>,

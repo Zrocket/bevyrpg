@@ -1,6 +1,6 @@
 use std::{cmp::Ordering, f32::consts::*};
 
-use avian3d::{math::{AdjustPrecision, Vector3}, prelude::RigidBodyDisabled};
+use avian3d::{math::{/*AdjustPrecision*/ ToRealPrecision, /*Vector3*/ RVec3}, prelude::RigidBodyDisabled, parry::math::Vector3};
 use bevy::{input::mouse, prelude::*};
 use bevy_enhanced_input::{action::Action, prelude::{ActionEvents, Start}};
 use bevy_tnua::{
@@ -484,7 +484,7 @@ pub fn tnua_player_input(
                 ));
             } else if let TnuaBlipSpatialRelation::Aeside(blip_drection) =
                 blip.spatial_relation(0.5)
-                && 0.5 < movement_direction.dot(blip_drection.adjust_precision())
+                && 0.5 < movement_direction.dot(blip_drection.into()/*.adjust_precision()*/)
             {
                 let direction_to_anchor = match player_controller_config.dimensionality {
                     Dimensionality::Dim2 => Vector3::ZERO,
@@ -518,7 +518,7 @@ pub fn tnua_player_input(
                     0.0
                 };
                 if tnua_controller.is_airborne().unwrap() {
-                    let dot_direction = movement_direction.dot(blip_drection.adjust_precision());
+                    let dot_direction = movement_direction.dot(blip_drection.into()/*.adjust_precision()*/);
                     if dot_direction <= -0.7 {
                         if let Some((best_entity, best_dot, best_direction)) =
                             walljump_candidate.as_mut()

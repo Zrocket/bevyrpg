@@ -17,8 +17,8 @@
 use std::f32::consts::{FRAC_PI_3, FRAC_PI_4, PI};
 
 use avian_pickup::actor::{AvianPickupActor, AvianPickupActorHoldConfig};
-use avian3d::{math::FRAC_PI_2, prelude::{CoefficientCombine, Collider, CollisionLayers, CollisionMargin, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd}};
-use bevy::{camera::{Exposure, Hdr}, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, light::{Atmosphere, atmosphere::ScatteringMedium}, pbr::AtmosphereSettings, post_process::bloom::Bloom, prelude::*};
+use avian3d::{prelude::{CoefficientCombine, Collider, CollisionLayers, CollisionMargin, Friction, GravityScale, LayerMask, LockedAxes, RigidBody, SpatialQuery, SpatialQueryFilter, SweptCcd}};
+use bevy::{camera::{Exposure, Hdr}, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, input::keyboard::KeyCode, light::{Atmosphere, atmosphere::ScatteringMedium}, pbr::AtmosphereSettings, post_process::bloom::Bloom, prelude::*};
 use bevy_egui::PrimaryEguiContext;
 use bevy_flycam::{FlyCam, NoCameraPlayerPlugin};
 use bevy_tnua::{TnuaController, TnuaObstacleRadar, control_helpers::{TnuaBlipReuseAvoidance, TnuaSimpleAirActionsCounter}};
@@ -436,7 +436,7 @@ fn check_player_triggers(
     for trigger_transform in trigger_query.iter() {
         let _temp = spatial_query.shape_intersections(
             &Collider::cuboid(1.0, 1.0, 1.0),
-            trigger_transform.translation(),
+            trigger_transform.translation().into(),
             trigger_transform.rotation(),
             &SpatialQueryFilter::from_mask(CollisionLayer::Player)
         );

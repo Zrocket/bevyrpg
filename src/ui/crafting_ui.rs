@@ -42,7 +42,8 @@ fn on_craft_result_icon_add(
 }
 
 fn on_craft_result_icon_click(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     timer_query: Query<Entity, With<CraftTimer>>,
@@ -366,7 +367,8 @@ pub fn display_crafting_ui(
 }
 
 fn on_recipe_click(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     recipe_query: Query<&UiRecipe>,
     mut acive_recipe_query: Query<&mut UiActiveRecipe>,
     mut meta_acive_recipe_query: Query<&mut crate::ActiveRecipe>,
@@ -527,7 +529,8 @@ fn sync_craft_result(
 }
 
 fn on_craft_click(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     crafting_station_query: Query<Entity, With<CraftingStation>>,
     crafting_button_query: Query<&UiCraftButton>,

@@ -1,9 +1,10 @@
 use crate::player::Player;
 use crate::{GameState, InspectEvent, Interact2Action, InteractAction, InteractionEvent, PickupEvent, PlayerCamera, PlayerFlashlight, UnInspectMessage};
+use avian_pickup::interaction::HeldBy;
 use avian3d::prelude::*;
 use avian_pickup::{
     input::AvianPickupInput,
-    prop::HeldProp,
+    //prop::HeldProp,
 };
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::{Fire};
@@ -29,7 +30,8 @@ pub struct RayHit(pub Option<Entity>);
 
 #[allow(clippy::type_complexity)]
 pub fn player_raycast(
-    camera_query: Query<(&Camera, &GlobalTransform), (Without<HeldProp>, With<PlayerCamera>)>,
+    //camera_query: Query<(&Camera, &GlobalTransform), (Without<HeldProp>, With<PlayerCamera>)>,
+    camera_query: Query<(&Camera, &GlobalTransform), (Without<HeldBy>, With<PlayerCamera>)>,
     window_query: Query<&Window>,
     ray_caster: SpatialQuery,
     mut player_query: Query<(Entity, &mut RayHit), With<Player>>,
@@ -73,7 +75,8 @@ fn manage_interact(
     mut commands: Commands,
     player: Query<(Entity, &RayHit), With<Player>>,
     mut avian_pickup_input_writer: MessageWriter<AvianPickupInput>,
-    held_prop_query: Query<&HeldProp>,
+    //held_prop_query: Query<&HeldProp>,
+    held_prop_query: Query<&HeldBy>,
 ) {
     trace!("SYSTEM: manage_interact");
     if let Ok((player, ray_hit)) = player.single() {
@@ -96,7 +99,8 @@ fn manage_interact2(
     mut commands: Commands,
     player: Query<(Entity, &RayHit), With<Player>>,
     mut avian_pickup_input_writer: MessageWriter<AvianPickupInput>,
-    held_prop_query: Query<&HeldProp>,
+    //held_prop_query: Query<&HeldProp>,
+    held_prop_query: Query<&HeldBy>,
 ) {
     trace!("SYSTEM: manage_interact2");
     if let Ok((player, ray_hit)) = player.single() {
@@ -117,7 +121,8 @@ fn manage_interact2(
 pub fn manage_inspect(
     mut commands: Commands,
     player: Query<(Entity, &RayHit), With<Player>>,
-    held_prop_query: Query<&HeldProp>,
+    //held_prop_query: Query<&HeldProp>,
+    held_prop_query: Query<&HeldBy>,
     mut uninspect_message_writer: MessageWriter<UnInspectMessage>,
 ) {
     trace!("SYSTEM: manage_inspect");

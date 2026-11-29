@@ -1,4 +1,4 @@
-use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, observer::On, query::With, resource::Resource, system::{Query, Res, ResMut}}, picking::events::{Out, Over, Pointer}, time::Time};
+use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, observer::On, query::With, resource::Resource, system::{Query, Res, ResMut}}, picking::events::{/*Out, Over,*/ Pointer, PointerOver, PointerOut}, time::Time};
 
 #[derive(Component)]
 #[relationship(relationship_target = TooltipParent)]
@@ -77,7 +77,8 @@ impl TooltipGlobalState {
 }
 
 fn on_source(
-    trigger: On<Pointer<Over>>,
+    //trigger: On<Pointer<Over>>,
+    trigger: On<PointerOver>,
     tooltip_source_query: Query<(), With<TooltipSource>>,
     mut res: ResMut<TooltipGlobalState>,
     time: Res<Time>,
@@ -104,7 +105,8 @@ fn on_source(
 }
 
 fn out_source(
-    trigger: On<Pointer<Out>>,
+    //trigger: On<Pointer<Out>>,
+    trigger: On<PointerOut>,
     tooltip_source_query: Query<(), With<TooltipSource>>,
     mut res: ResMut<TooltipGlobalState>,
     time: Res<Time>,

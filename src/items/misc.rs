@@ -1,4 +1,4 @@
-use avian_pickup::{input::{AvianPickupAction, AvianPickupInput}, prop::HeldProp};
+use avian_pickup::{input::{AvianPickupAction, AvianPickupInput}, /*prop::HeldProp*/};
 use avian3d::{collision::collider::Collider, dynamics::rigid_body::RigidBody, prelude::{RigidBodyDisabled, CollisionLayers, LayerMask}};
 use bevy::{camera::visibility, color::palettes::css::CRIMSON, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*};
 
@@ -42,7 +42,7 @@ fn misc_interaction_observer(
     parent_query: Query<&ChildOf>,
     transform_query: Query<&Transform>,
     mut visibility_query: Query<&mut Visibility>,
-    _held_prop_query: Query<&HeldProp>,
+    //_held_prop_query: Query<&HeldProp>,
 ) {
     trace!("OBSERVER: misc_interaction_observer");
     let actor = trigger.event().actor;
@@ -81,7 +81,7 @@ fn misc_interaction_observer2(
     transform_query: Query<&Transform>,
     mut visibility_query: Query<&mut Visibility>,
     item_details_query: Query<&ItemDetails>,
-    _held_prop_query: Query<&HeldProp>,
+    //_held_prop_query: Query<&HeldProp>,
     mesh_query: Query<(&Mesh3d, &MeshMaterial3d<StandardMaterial>)>,
 ) {
     trace!("OBSERVER: misc_interaction_observer");
@@ -114,7 +114,7 @@ pub(crate) fn misc_pickup_observer(
     trigger: On<PickupEvent>,
     mut commands: Commands,
     mut avian_pickup_input_writer: MessageWriter<AvianPickupInput>,
-    _held_prop_query: Query<&HeldProp>,
+    //_held_prop_query: Query<&HeldProp>,
 ) {
     trace!("OBSERVER: misc_pickup_observer");
     let actor = trigger.event().actor;

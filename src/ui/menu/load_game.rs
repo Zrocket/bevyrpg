@@ -94,7 +94,8 @@ fn spawn_load_game_menu(
 }
 
 fn exit_load_game_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
     mut meta_state: Res<State<MetaState>>,
 ) {
@@ -106,7 +107,8 @@ fn exit_load_game_menu(
 }
 
 fn load_game(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     save_ref_queury: Query<&SaveRef>,
     mut load_game_message_writer: MessageWriter<crate::LoadGameMessage>,

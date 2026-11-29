@@ -33,7 +33,8 @@ fn spawn_error_menu(
 }
 
 fn exit_error_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<BootStrap>>,
 ) {
 }

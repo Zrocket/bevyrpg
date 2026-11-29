@@ -1,7 +1,8 @@
-use bevy::{asset::RenderAssetUsages, camera::RenderTarget, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::{extract_resource::ExtractResource, render_resource::{Extent3d, TextureFormat, TextureUsages}}};
+use bevy::{asset::RenderAssetUsages, camera::RenderTarget, ecs::{lifecycle::HookContext, world::DeferredWorld}, extract::extract_param, prelude::*, render::{RenderApp, extract_resource::ExtractResource, render_resource::{Extent3d, TextureFormat, TextureUsages}}};
 use bevy_old_tv_shader::prelude::OldTvSettings;
 
 #[derive(Resource, Clone, ExtractResource)]
+#[extract_app(RenderApp)]
 pub struct ComputerImage(pub Handle<Image>);
 impl FromWorld for ComputerImage {
     fn from_world(world: &mut World) -> Self {

@@ -1,4 +1,4 @@
-use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, hierarchy::Children, query::With, system::{Query, Single}}, math::{BVec2, Vec2, bounding::{Aabb2d, BoundingVolume}}, ui::{ComputedNode, ComputedUiRenderTargetInfo, LayoutConfig, Node, UiGlobalTransform, Val}, window::{PrimaryWindow, Window}};
+use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, hierarchy::Children, query::With, system::{Query, Single}}, math::{BVec2, Vec2, }, ui::{ComputedNode, ComputedUiRenderTargetInfo, LayoutConfig, Node, UiGlobalTransform, Val}, window::{PrimaryWindow, Window}, prelude::{Aabb2d, BoundingVolume}};
 
 use crate::widgets::{floating_windows::apply_position, utils::aabb_overlap};
 
@@ -213,6 +213,8 @@ fn position_anchor(
                         comp_target_info.scale_factor(),
                         comp_target_info.physical_size().x as f32,
                         comp_target_info.physical_size().as_vec2(),
+                        bevy::text::EmSize::default(),
+                        bevy::text::RemSize::default(),
                     )
                     .unwrap_or(0.);
 
@@ -223,6 +225,8 @@ fn position_anchor(
                         comp_target_info.scale_factor(),
                         comp_target_info.physical_size().y as f32,
                         comp_target_info.physical_size().as_vec2(),
+                        bevy::text::EmSize::default(),
+                        bevy::text::RemSize::default(),
                     )
                     .unwrap_or(0.);
 

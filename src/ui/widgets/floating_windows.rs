@@ -1,4 +1,4 @@
-use bevy::{color::palettes::css::{CRIMSON, DARK_CYAN, DARK_GREEN, DARK_VIOLET}, feathers::cursor::{self, CursorIconPlugin}, math::{I8Vec2, bounding::Aabb2d}, picking::hover::Hovered, prelude::*, ui::Pressed, window::SystemCursorIcon};
+use bevy::{color::palettes::css::{CRIMSON, DARK_CYAN, DARK_GREEN, DARK_VIOLET}, picking::cursor::{self, CursorIconPlugin}, math::{I8Vec2}, picking::hover::Hovered, prelude::*, ui::Pressed, window::SystemCursorIcon, prelude::Aabb2d, ui_widgets::Button};
 use rand::Rng;
 use rand::random_range;
 
@@ -234,7 +234,9 @@ fn resolve_x(
     y.resolve(
         target_info.scale_factor(),
         target_info.physical_size().x as f32,
-        target_info.physical_size().as_vec2()
+        target_info.physical_size().as_vec2(),
+        EmSize::default(),
+        RemSize::default(),
     )
 }
 
@@ -246,7 +248,9 @@ fn resolve_y(
     y.resolve(
         target_info.scale_factor(),
         target_info.physical_size().y as f32,
-        target_info.physical_size().as_vec2()
+        target_info.physical_size().as_vec2(),
+        EmSize::default(),
+        RemSize::default(),
     )
 }
 
@@ -387,7 +391,8 @@ fn update_bevy_feathers_cursor(
 }
 
 fn window_on_drag_start(
-    mut drag_start: On<Pointer<DragStart>>,
+    //mut drag_start: On<Pointer<DragStart>>,
+    mut drag_start: On<PointerDragStart>,
     mut scroll_position_query: Query<(&UiGlobalTransform, &mut FloatingWindowInteractionState)>,
 ) {
     if let Ok((transform, mut state)) = scroll_position_query.get_mut(drag_start.entity) {
@@ -403,13 +408,15 @@ fn window_on_drag_start(
 }
 
 fn block_pointer_events(
-    mut trigger: On<Pointer<Drag>>,
+    //mut trigger: On<Pointer<Drag>>,
+    mut trigger: On<PointerDrag>,
 ) {
     trigger.propagate(false);
 }
 
 fn window_on_drag(
-    mut drag: On<Pointer<Drag>>,
+    //mut drag: On<Pointer<Drag>>,
+    mut drag: On<PointerDrag>,
     mut scroll_position_query: Query<(
         &mut FloatingWindowInteractionState,
         &mut Node,
@@ -449,7 +456,8 @@ fn window_on_drag(
 }
 
 fn window_on_drag_end(
-    mut drag: On<Pointer<DragEnd>>,
+    //mut drag: On<Pointer<DragEnd>>,
+    mut drag: On<PointerDragEnd>,
     mut scroll_position_query: Query<&mut FloatingWindowInteractionState>
 ) {
     if let Ok(mut state) = scroll_position_query.get_mut(drag.entity) {
@@ -461,7 +469,8 @@ fn window_on_drag_end(
 }
 
 fn window_resize_drag(
-    mut drag: On<Pointer<Drag>>,
+    //mut drag: On<Pointer<Drag>>,
+    mut drag: On<PointerDrag>,
     mut position_query: Query<&WindowResizeDragDirection>,
     parents_query: Query<&ChildOf>,
     mut windows_query: Query<(
@@ -565,7 +574,8 @@ fn window_resize_drag(
 }
 
 fn window_resize_drag_end(
-    drag_end: On<Pointer<DragEnd>>,
+    //drag_end: On<Pointer<DragEnd>>,
+    drag_end: On<PointerDragEnd>,
     mut target_query: Query<(), With<WindowResizeDragDirection>>,
     parents_query: Query<&ChildOf>,
     mut commands: Commands,
@@ -596,7 +606,8 @@ fn window_resize_drag_end(
 }
 
 fn window_resize_drag_start(
-    mut drag_start: On<Pointer<DragStart>>,
+    //mut drag_start: On<Pointer<DragStart>>,
+    mut drag_start: On<PointerDragStart>,
     mut target_query: Query<(), With<WindowResizeDragDirection>>,
     mut windows_query: Query<(
         &Node,
@@ -716,7 +727,8 @@ pub fn close_button() -> impl Bundle
                 Hovered::default(),
                 children![Text("X".into())],
             ))
-            .observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+            //.observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+            .observe(|trigger: On<PointerClick>, mut commands: Commands| {
                 commands.entity(trigger.entity).trigger(|entity| CloseWindowEvent { entity });
             });
         }))
@@ -739,7 +751,8 @@ pub fn minimize_button() -> impl Bundle
                 Hovered::default(),
                 children![Text("_".into())],
             ))
-                .observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+                //.observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+                .observe(|trigger: On<PointerClick>, mut commands: Commands| {
                     commands.entity(trigger.entity).trigger(|entity| MinimizeWindowEvent { entity });
                 });
         }))
@@ -762,7 +775,8 @@ pub fn maximize_button() -> impl Bundle
                 Hovered::default(),
                 children![Text("O".into())],
             ))
-                .observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+                //.observe(|trigger: On<Pointer<Click>>, mut commands: Commands| {
+                .observe(|trigger: On<PointerClick>, mut commands: Commands| {
                     commands.entity(trigger.entity).trigger(|entity| MaximizeWindowEvent { entity });
                 });
         }))

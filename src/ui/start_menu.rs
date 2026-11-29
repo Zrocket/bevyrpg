@@ -53,28 +53,32 @@ fn spawn_start_menu(
 }
 
 fn start_loading(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut game_state: ResMut<NextState<MenuState>>,
 ) {
     game_state.set(MenuState::LoadGame);
 }
 
 fn start_credits(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut game_state: ResMut<NextState<MenuState>>,
 ) {
     game_state.set(MenuState::Credits);
 }
 
 fn start_settings(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut game_state: ResMut<NextState<MenuState>>,
 ) {
     game_state.set(MenuState::Settings);
 }
 
 fn start_game(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut commands: Commands,
     start_menu_camera: Query<Entity, With<StartMenuCamera>>,
     mut game_state: ResMut<NextState<MetaState>>,

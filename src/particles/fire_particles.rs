@@ -31,7 +31,7 @@ impl FromWorld for FireEffectResource {
 
         let age_rot = (writer.attr(Attribute::F32_0) + (writer.lit(40.) * writer.attr(Attribute::AGE))).expr();
 
-        let texture_slot = writer.lit(0u32).expr();
+        //let texture_slot = writer.lit(0u32).expr();
 
         // Create a new expression module
         //let mut module = Module::default();
@@ -64,7 +64,10 @@ impl FromWorld for FireEffectResource {
         let accel = module.lit(Vec3::new(0., 3., 0.));
         let update_accel = AccelModifier::new(accel);
 
-        module.add_texture_slot("color");
+        module.add_texture_slot(
+            "color",
+            bevy_hanabi::SlotDimension::D2,
+        );
 
         // Create the effect asset
         let effect = EffectAsset::new(
@@ -100,7 +103,7 @@ impl FromWorld for FireEffectResource {
             screen_space_size: false,
         })
         .render(ParticleTextureModifier {
-            texture_slot,
+            texture_slot: 0,
             sample_mapping: bevy_hanabi::ImageSampleMapping::ModulateOpacityFromR,
         });
 
@@ -138,7 +141,7 @@ impl FromWorld for SmokeEffectResource {
 
         let age_rot = (writer.attr(Attribute::F32_0) + (writer.lit(40.) * writer.attr(Attribute::AGE))).expr();
 
-        let texture_slot = writer.lit(0u32).expr();
+        //let texture_slot = writer.lit(0u32).expr();
 
         let mut module = writer.finish();
 
@@ -159,7 +162,8 @@ impl FromWorld for SmokeEffectResource {
         let accel = module.lit(Vec3::new(0., 3., 0.));
         let update_accel = AccelModifier::new(accel);
 
-        module.add_texture_slot("color");
+        //module.add_texture_slot("color");
+        module.add_texture_slot("color", bevy_hanabi::SlotDimension::D2);
 
         let effect = EffectAsset::new(
             5000,
@@ -188,7 +192,7 @@ impl FromWorld for SmokeEffectResource {
             screen_space_size: false,
         })
         .render(ParticleTextureModifier {
-            texture_slot,
+            texture_slot: 0,
             sample_mapping: bevy_hanabi::ImageSampleMapping::ModulateOpacityFromR,
         });
 

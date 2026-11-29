@@ -29,7 +29,8 @@ fn spawn_gameplay_settings_menu(
 }
 
 fn back_to_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Settings);

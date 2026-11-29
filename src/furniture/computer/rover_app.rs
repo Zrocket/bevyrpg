@@ -335,7 +335,8 @@ fn on_recall_button_add(
 }
 
 pub(crate) fn rover_icon_double_click_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut timer_query: Query<&mut super::IconClickTimer>,
     mut commands: Commands,
     computer_ui_query: Query<Entity, With<super::ComputerUiNode>>,
@@ -383,7 +384,8 @@ pub(crate) fn rover_icon_double_click_observer(
 }
 
 pub(crate) fn recall_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -398,7 +400,8 @@ pub(crate) fn recall_pressed(
 }
 
 pub(crate) fn attachment_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<(Entity, &crate::RoverAttachments), With<crate::Rover>>,
 ) {
@@ -413,7 +416,8 @@ pub(crate) fn attachment_pressed(
 }
 
 pub(crate) fn pickup_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -426,7 +430,8 @@ pub(crate) fn pickup_pressed(
 }
 
 pub(crate) fn rover_backward_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -439,7 +444,8 @@ pub(crate) fn rover_backward_pressed(
 }
 
 pub(crate) fn rover_backward_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -454,7 +460,8 @@ pub(crate) fn rover_backward_released(
 }
 
 pub(crate) fn rover_backward_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -467,7 +474,8 @@ pub(crate) fn rover_backward_leave(
 }
 
 pub(crate) fn camera_down_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -482,7 +490,8 @@ pub(crate) fn camera_down_pressed(
 }
 
 pub(crate) fn camera_down_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -495,7 +504,8 @@ pub(crate) fn camera_down_released(
 }
 
 pub(crate) fn camera_down_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -508,7 +518,8 @@ pub(crate) fn camera_down_leave(
 }
 
 pub(crate) fn rover_forward_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -521,7 +532,8 @@ pub(crate) fn rover_forward_pressed(
 }
 
 pub(crate) fn rover_forward_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -534,7 +546,8 @@ pub(crate) fn rover_forward_released(
 }
 
 pub(crate) fn rover_forward_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -547,7 +560,8 @@ pub(crate) fn rover_forward_leave(
 }
 
 pub(crate) fn right_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<crate::Rover>>,
 ) {
@@ -560,7 +574,8 @@ pub(crate) fn right_pressed(
 }
 
 pub(crate) fn right_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -573,7 +588,8 @@ pub(crate) fn right_released(
 }
 
 pub(crate) fn left_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -586,7 +602,8 @@ pub(crate) fn left_pressed(
 }
 
 pub(crate) fn left_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -599,7 +616,8 @@ pub(crate) fn left_released(
 }
 
 pub(crate) fn left_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -612,7 +630,8 @@ pub(crate) fn left_leave(
 }
 
 pub(crate) fn right_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -624,7 +643,8 @@ pub(crate) fn right_leave(
 }
 
 pub(crate) fn camera_up_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -637,7 +657,8 @@ pub(crate) fn camera_up_released(
 }
 
 pub(crate) fn camera_up_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {
@@ -650,7 +671,8 @@ pub(crate) fn camera_up_leave(
 }
 
 pub(crate) fn camera_up_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     rover_query: Query<Entity, With<Rover>>,
 ) {

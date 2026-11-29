@@ -3,7 +3,8 @@ use bevy::{camera::RenderTarget, color::palettes::css::{BLUE, RED}, input::Butto
 use crate::{ComputerNode, Desktop, IconClickTimer, RoverCamera, RoverSpawnedMessage, furniture::computer::{CUBE_POINTER_ID, ComputerScreenCube}};
 
 pub(crate) fn icon_over(
-    over: On<Pointer<Over>>,
+    //over: On<Pointer<Over>>,
+    over: On<PointerOver>,
     mut colors: Query<&mut BackgroundColor>,
 ) {
     let Ok(mut colors) = colors.get_mut(over.entity) else {
@@ -17,7 +18,8 @@ pub(crate) fn icon_over(
 }
 
 pub(crate) fn icon_out(
-    out: On<Pointer<Out>>,
+    //out: On<Pointer<Out>>,
+    out: On<PointerOut>,
     mut colors: Query<&mut BackgroundColor>,
 ) {
     let Ok(mut colors) = colors.get_mut(out.entity) else {
@@ -62,12 +64,15 @@ pub(crate) fn refresh_rover_window(
 }
 
 pub(crate) fn icon_drag_observer(
-    drag: On<Pointer<Drag>>,
+    //drag: On<Pointer<Drag>>,
+    drag: On<PointerDrag>,
     mut nodes: Query<(&mut Node, &ComputedNode)>,
 ) {
     if let Ok((mut node, computed)) = nodes.get_mut(drag.entity) {
-        node.left = Val::Px(drag.pointer_location.position.x - computed.size.x / 2.0);
-        node.top = Val::Px(drag.pointer_location.position.y - 50.0);
+        //node.left = Val::Px(drag.pointer_location.position.x - computed.size.x / 2.0);
+        //node.top = Val::Px(drag.pointer_location.position.y - 50.0);
+        node.left = Val::Px(drag.pointer.position.x - computed.size.x / 2.0);
+        node.top = Val::Px(drag.pointer.position.y - 50.0);
     } else {
         error!("icon_drag_observer: Failed to query Node and ComputedNode for {}", drag.entity);
     }

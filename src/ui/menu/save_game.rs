@@ -61,12 +61,14 @@ fn spawn_save_game_menu(
 }
 
 fn exit_save_game_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
 ) {
 }
 
 fn save_game(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut commands: Commands,
     mut save_game_message_writer: MessageWriter<crate::SaveGameMessage>,
     mut change_level_message_writer: MessageWriter<crate::ChangeLevelMessage>,
@@ -80,6 +82,7 @@ fn save_game(
 }
 
 fn new_save(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
 ) {
 }

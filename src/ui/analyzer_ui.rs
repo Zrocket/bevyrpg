@@ -98,7 +98,8 @@ fn on_ui_active_sample_icon_add(
 
 #[allow(clippy::complexity)]
 fn start_sample_analysis(
-    trigger: On<Pointer<DragDrop>>,
+    //trigger: On<Pointer<DragDrop>>,
+    trigger: On<PointerDragDrop>,
     mut commands: Commands,
     owner_query: Query<&Owner>,
     invref_query: Query<&InvRef>,
@@ -187,7 +188,8 @@ fn on_ui_analysis_input_cancel_add(
 }
 
 fn on_analysis_cancel_observer(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut commands: Commands,
     active_sample_query: Query<Entity, With<ActiveSample>>,
 ) {
@@ -222,7 +224,8 @@ fn on_ui_analysis_input_pause_add(
 
 #[allow(clippy::complexity)]
 fn on_analysis_pause_observer(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut commands: Commands,
     analyzer_query: Query<Entity, With<Analyzer>>,
     inventory: Query<&Inventory>,

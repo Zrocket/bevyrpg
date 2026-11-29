@@ -50,7 +50,8 @@ fn on_ui_database_entry_add(
 }
 
 fn on_ui_database_entry_click(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut commands: Commands,
     query: Query<&UiDatabaseEntry>,
 ) {
@@ -219,7 +220,8 @@ fn on_computer_database_icon_add(
 }
 
 fn database_icon_double_click_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut timer_query: Query<&mut super::IconClickTimer>,
     mut commands: Commands,
     computer_ui_query: Query<Entity, With<crate::ComputerUiNode>>,

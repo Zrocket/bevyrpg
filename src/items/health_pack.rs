@@ -1,4 +1,4 @@
-use avian_pickup::{input::{AvianPickupAction, AvianPickupInput}, prop::HeldProp};
+use avian_pickup::{input::{AvianPickupAction, AvianPickupInput}, /*prop::HeldProp*/};
 use avian3d::prelude::RigidBodyDisabled;
 use bevy::{color::palettes::css::CRIMSON, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*};
 
@@ -39,7 +39,7 @@ fn health_item_interaction_observer(
     mut commands: Commands,
     parent_query: Query<&ChildOf>,
     transform_query: Query<&Transform>,
-    _held_prop_query: Query<&HeldProp>,
+    //_held_prop_query: Query<&HeldProp>,
 ) {
     trace!("OBSERVER: misc_interaction_observer");
     let actor = trigger.event().actor;
@@ -70,7 +70,7 @@ fn health_item_pickup_observer(
     trigger: On<PickupEvent>,
     mut commands: Commands,
     mut avian_pickup_input_writer: MessageWriter<AvianPickupInput>,
-    _held_prop_query: Query<&HeldProp>,
+    //_held_prop_query: Query<&HeldProp>,
 ) {
     trace!("OBSERVER: misc_interaction_observer");
     let actor = trigger.event().actor;

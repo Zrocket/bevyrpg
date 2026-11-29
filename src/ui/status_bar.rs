@@ -1,11 +1,13 @@
-use bevy::{color::palettes::css::GREEN, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::render_resource::AsBindGroup};
+use bevy::{color::palettes::css::GREEN, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::*, render::render_resource::AsBindGroup, ui_widgets::Button};
 
 use crate::palette::DARK_GARNET;
 
 use super::*;
 
-const HEALTH_SHADER_ASSET_PATH: &str = "shaders/health_ui_material.wgsl";
-const MANA_SHADER_ASSET_PATH: &str = "shaders/mana_ui_material.wgsl";
+//const HEALTH_SHADER_ASSET_PATH: &str = "shaders/health_ui_material.wgsl";
+//const MANA_SHADER_ASSET_PATH: &str = "shaders/mana_ui_material.wgsl";
+const HEALTH_SHADER_ASSET_PATH: &str = "shaders/health_ui_material.wesl";
+const MANA_SHADER_ASSET_PATH: &str = "shaders/mana_ui_material.wesl";
 
 #[derive(AsBindGroup, Asset, TypePath, Debug, Clone)]
 struct SleepUiMaterial {

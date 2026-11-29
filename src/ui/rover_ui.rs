@@ -46,7 +46,8 @@ fn on_ui_rover_add(
 }
 
 fn rover_on_attachment_drop(
-    trigger: On<Pointer<DragDrop>>,
+    //trigger: On<Pointer<DragDrop>>,
+    trigger: On<PointerDragDrop>,
     mut commands: Commands,
     attachment_query: Query<Entity, With<RoverAttachment>>,
     rover_query: Query<Entity, With<Rover>>,
@@ -136,7 +137,8 @@ fn on_ui_substance_attachment(
 }
 
 fn switch_substance_attachment(
-    trigger: On<Pointer<DragDrop>>,
+    //trigger: On<Pointer<DragDrop>>,
+    trigger: On<PointerDragDrop>,
     mut commands: Commands,
     substance_query: Query<(Entity, &ApplicatorSubstance)>,
     mut applicator_attachment_query: Query<&mut ApplicatorAttachment>,

@@ -1,4 +1,4 @@
-use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, hierarchy::ChildOf, observer::On, system::Query}, picking::events::{Pointer, Press}, ui::GlobalZIndex};
+use bevy::{app::{Plugin, PostUpdate}, ecs::{component::Component, entity::Entity, hierarchy::ChildOf, observer::On, system::Query}, picking::events::{Pointer, PointerPress}, ui::GlobalZIndex};
 
 /// Component that tracks if ui layer should be brought to the top
 #[derive(Component)]
@@ -60,7 +60,8 @@ impl UiZOrderLayer {
 }
 
 fn window_on_focus(
-    pointer: On<Pointer<Press>>,
+    //pointer: On<Pointer<Press>>,
+    pointer: On<PointerPress>,
     mut forward: Query<&mut UiBringForward>,
     child_of: Query<&ChildOf>,
 ) {

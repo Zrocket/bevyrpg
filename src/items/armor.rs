@@ -45,7 +45,8 @@ fn on_armor_add(
 }
 
 fn armor_interaction_observer(
-        trigger: On<InteractionEvent, Armor>
+        //trigger: On<InteractionEvent, Armor>
+        trigger: On<InteractionEvent>
 ) {
     trace!("OBSERVER: armor_interaction_observer");
     let _player = trigger.event().actor;

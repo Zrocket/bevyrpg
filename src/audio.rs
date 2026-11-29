@@ -178,7 +178,8 @@ fn flashlight_audio(
 }
 
 pub fn ui_hover(
-    _trigger: On<Pointer<Over>>,
+    //_trigger: On<Pointer<Over>>,
+    _trigger: On<PointerOver>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
 ) {
@@ -188,7 +189,8 @@ pub fn ui_hover(
 }
 
 pub fn ui_click(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
 ) {

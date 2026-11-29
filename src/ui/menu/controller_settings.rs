@@ -132,14 +132,16 @@ fn update_value_label(
 }
 
 fn enter_keybindings_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::KeyBindings);
 }
 
 fn back_to_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Settings);
@@ -149,7 +151,8 @@ fn back_to_settings_menu(
 pub struct Rebinding(pub Option<(Entity, bool)>);
 
 fn rebind_key<A: InputAction, const PAD: bool>(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut input_commands: InputSystemParam,
     mut actions_query: Query<Entity, With<Action<A>>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -352,7 +355,8 @@ fn spawn_key_bindings_menu(
 }
 
 fn back_to_controller_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::ControllerSettings);

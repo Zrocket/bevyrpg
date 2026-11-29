@@ -14,7 +14,7 @@ use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use bevy_landmass::{Landmass3dPlugin, debug::Landmass3dDebugPlugin};
 //use bevy_mod_scripting::BMSPlugin;
 use bevy_rerecast::NavmeshPlugins;
-use bevy_simple_text_input::TextInputPlugin;
+//use bevy_simple_text_input::TextInputPlugin;
 use bevy_skein::SkeinPlugin;
 use bevy_sprite3d::Sprite3dPlugin;
 use bevy_sun_move::{SunMovePlugin, random_stars::RandomStarsPlugin};
@@ -167,7 +167,7 @@ fn main() {
         AvianBackendPlugin::default(),
         //BaePlugin::default(),
         HanabiPlugin,
-        TextInputPlugin,
+        //TextInputPlugin,
     ))
     .add_plugins((
         SkeinPlugin::default(),

@@ -99,7 +99,8 @@ fn on_cctv_camera_down_button_add(
 }
 
 pub(crate) fn cctv_left_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -108,7 +109,8 @@ pub(crate) fn cctv_left_pressed(
     }
 }
 pub(crate) fn cctv_left_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -124,7 +126,8 @@ pub(crate) fn cctv_left_released(
 }
 
 pub(crate) fn cctv_right_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -139,7 +142,8 @@ pub(crate) fn cctv_right_pressed(
     //}
 }
 pub(crate) fn cctv_right_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -155,7 +159,8 @@ pub(crate) fn cctv_right_released(
 }
 
 pub(crate) fn cctv_right_leave(
-    _trigger: On<Pointer<Leave>>,
+    //_trigger: On<Pointer<Leave>>,
+    _trigger: On<PointerLeave>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -168,7 +173,8 @@ pub(crate) fn cctv_right_leave(
 }
 
 pub(crate) fn cctv_camera_up_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -180,7 +186,8 @@ pub(crate) fn cctv_camera_up_pressed(
     commands.entity(entity).trigger(|entity| CctvUpEvent { entity });
 }
 pub(crate) fn cctv_camera_up_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -196,7 +203,8 @@ pub(crate) fn cctv_camera_up_released(
 }
 
 pub(crate) fn cctv_camera_down_pressed(
-    _trigger: On<Pointer<Press>>,
+    //_trigger: On<Pointer<Press>>,
+    _trigger: On<PointerPress>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -209,7 +217,8 @@ pub(crate) fn cctv_camera_down_pressed(
 }
 
 pub(crate) fn cctv_camera_down_released(
-    _trigger: On<Pointer<Release>>,
+    //_trigger: On<Pointer<Release>>,
+    _trigger: On<PointerRelease>,
     mut commands: Commands,
     cctv_query: Query<Entity, With<CctvParent>>,
 ) {
@@ -342,7 +351,8 @@ fn on_computer_cctv_icon_add(
 }
 
 pub(crate) fn cctv_icon_double_click_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut timer_query: Query<&mut super::IconClickTimer>,
     mut commands: Commands,
     computer_ui_query: Query<Entity, With<crate::ComputerUiNode>>,

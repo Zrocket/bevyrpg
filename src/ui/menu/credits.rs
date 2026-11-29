@@ -32,7 +32,8 @@ fn spawn_credits_menu(
 }
 
 fn exit_credits_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     meta_state: Res<State<MetaState>>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {

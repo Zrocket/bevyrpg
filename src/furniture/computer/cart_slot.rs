@@ -64,7 +64,8 @@ fn on_computer_cart_icon_add(
 }
 
 pub(crate) fn cart_icon_double_click_observer(
-    trigger: On<Pointer<Click>>,
+    //trigger: On<Pointer<Click>>,
+    trigger: On<PointerClick>,
     mut timer_query: Query<&mut crate::IconClickTimer>,
     mut commands: Commands,
     computer_ui_query: Query<Entity, With<ComputerUiNode>>,

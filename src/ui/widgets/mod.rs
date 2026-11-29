@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use bevy::{color::palettes::css::{CRIMSON, DARK_GREEN}, ecs::system::IntoObserverSystem, feathers::palette::WHITE, prelude::*, ui_widgets::observe};
+use bevy::{color::palettes::css::{CRIMSON, DARK_GREEN}, ecs::system::IntoObserverSystem, feathers::palette::WHITE, prelude::*, ui_widgets::observe, ui_widgets::Button};
 
 use crate::{ui_click, ui_hover};
 
@@ -69,11 +69,13 @@ pub fn label_base(text: impl Into<String>, font_size: f32) -> impl Bundle {
     )
 }
 
-pub fn button<E, B, M, I>(text: impl Into<String>, action: I) -> impl Bundle
+pub fn button<E, /*B,*/ M, I>(text: impl Into<String>, action: I) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //M: Component,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
 {
     button_base(
         text,
@@ -94,11 +96,13 @@ where
     )
 }
 
-pub fn button_with_component<E, B, M, I, C>(text: impl Into<String>, action: I, component: C) -> impl Bundle
+pub fn button_with_component<E, /*B,*/ M, I, C>(text: impl Into<String>, action: I, component: C) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //M: Component,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
     C: Component,
 {
     button_base_with_component(
@@ -114,22 +118,24 @@ where
                 ..default()
             },
             BackgroundColor::from(DARK_GREEN),
-            observe(ui_click),
-            observe(ui_hover)
+            //observe(ui_click),
+            //observe(ui_hover)
         ),
         component,
     )
 }
 
-pub fn button_base<E, B, M, I>(
+pub fn button_base<E, /*B,*/ M, I>(
     text: impl Into<String>,
     action: I,
     button_bundle: impl Bundle,
 ) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //M: Component,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
 {
     let text = text.into();
     let action_observer = IntoObserverSystem::into_system(action);
@@ -155,7 +161,7 @@ where
     )
 }
 
-pub fn button_base_with_component<E, B, M, I, C>(
+pub fn button_base_with_component<E, /*B,*/ M, I, C>(
     text: impl Into<String>,
     action: I,
     button_bundle: impl Bundle,
@@ -163,8 +169,9 @@ pub fn button_base_with_component<E, B, M, I, C>(
 ) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
     C: Component,
 {
     let text = text.into();
@@ -196,7 +203,9 @@ pub fn large_button<E, B, M, I>(text: impl Into<String>, action: I) -> impl Bund
 where
     E: EntityEvent,
     B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //M: Component,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
 {
     button_base(
         text,
@@ -214,11 +223,13 @@ where
     )
 }
 
-pub fn small_button<E, B, M, I>(text: impl Into<String>, action: I) -> impl Bundle
+pub fn small_button<E, /*B,*/ M, I>(text: impl Into<String>, action: I) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //M: Component,
+    //I: IntoObserverSystem<E, B, M>,
+    I: IntoObserverSystem<E, M>,
 {
     button_base(
         text,
@@ -233,16 +244,19 @@ where
     )
 }
 
-pub fn plus_minus_bar<E, B, M, I1, I2>(
+pub fn plus_minus_bar<E, /*B,*/ M, I1, I2>(
     label_marker: impl Component,
     lower: I1,
     raise: I2,
 ) -> impl Bundle
 where
     E: EntityEvent,
-    B: Bundle,
-    I1: IntoObserverSystem<E, B, M>,
-    I2: IntoObserverSystem<E, B, M>,
+    //B: Bundle,
+    //M: Component,
+    //I1: IntoObserverSystem<E, B, M>,
+    I1: IntoObserverSystem<E, M>,
+    //I2: IntoObserverSystem<E, B, M>,
+    I2: IntoObserverSystem<E, M>,
 {
     (
         Node {

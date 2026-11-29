@@ -22,7 +22,8 @@ struct VsyncSettings(bool);
 struct CameraSensitivityLabel;
 
 fn lower_camera_sensitivity(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut sensitivity: ResMut<CameraSensitivitySetting>
 ) {
     sensitivity.0 -= 0.1;
@@ -32,7 +33,8 @@ fn lower_camera_sensitivity(
 }
 
 fn raise_camera_sensitivity(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut sensitivity: ResMut<CameraSensitivitySetting>
 ) {
     sensitivity.0 += 0.1;
@@ -53,14 +55,16 @@ fn update_camera_sensitivity_label(
 struct VsyncLabel;
 
 fn enable_vsync(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut setting: ResMut<VsyncSettings>,
 ) {
     setting.0 = true;
 }
 
 fn disable_vsync(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut setting: ResMut<VsyncSettings>,
 ) {
     setting.0 = false;
@@ -117,7 +121,8 @@ impl QualitySetting {
 }
 
 fn change_quality(
-    _trigger: On<Pointer<Click>>,
+    //_trigger: On<Pointer<Click>>,
+    _trigger: On<PointerClick>,
     mut label: Single<&mut Text, With<QualityLabel>>,
     mut settings: ResMut<QualitySetting>,
 ) {
@@ -180,7 +185,8 @@ fn spawn_video_settings_menu(
 }
 
 fn back_to_settings_menu(
-    _: On<Pointer<Click>>,
+    //_: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut pause_menu_state: ResMut<NextState<MenuState>>,
 ) {
     pause_menu_state.set(MenuState::Settings);

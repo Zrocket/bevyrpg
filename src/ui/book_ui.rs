@@ -1,4 +1,4 @@
-use bevy::{color::palettes::css::{DARK_GOLDENROD, DARK_GRAY, DARK_KHAKI, DARK_OLIVEGREEN, DARK_ORCHID, LIGHT_GREEN}, picking::hover::Hovered, prelude::*};
+use bevy::{color::palettes::css::{DARK_GOLDENROD, DARK_GRAY, DARK_KHAKI, DARK_OLIVEGREEN, DARK_ORCHID, LIGHT_GREEN}, picking::hover::Hovered, prelude::*, ui_widgets::Button};
 
 use crate::{Book, GameState, OpenBookEvent, widgets::{floating_windows::floating_window_root}};
 

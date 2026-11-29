@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use avian_pickup::prop::HeldProp;
+use avian_pickup::{interaction::HeldBy, /*prop::HeldProp*/};
 use avian3d::prelude::CollisionLayers;
 use bevy_asset_loader::{asset_collection::AssetCollection, loading_state::{LoadingStateAppExt, config::{ConfigureLoadingState, LoadingStateConfig}}};
 use bevy_common_assets::ron::RonAssetPlugin;
@@ -216,7 +216,9 @@ impl Plugin for ItemPlugin {
 }
 
 fn disabled_held_prop_collision(
-    add: On<Add, HeldProp>,
+    //add: On<Add, HeldProp>,
+    //add: On<Add, HeldBy>,
+    add: On<Add<HeldBy>>,
     children_query: Query<&Children>,
     mut collision_layers_query: Query<&CollisionLayers>,
 ) {
@@ -230,7 +232,9 @@ fn disabled_held_prop_collision(
 }
 
 fn enable_dropped_prop_collision(
-    remove: On<Remove, HeldProp>,
+    //remove: On<Remove, HeldProp>,
+    //remove: On<Remove, HeldBy>,
+    remove: On<Remove<HeldBy>>,
     children_query: Query<&Children>,
     mut collision_layers_query: Query<&CollisionLayers>,
 ) {
