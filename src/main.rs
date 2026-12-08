@@ -140,13 +140,6 @@ fn main() {
                 ..default()
             }),
     )
-    //.insert_resource(GlobalAmbientLight {
-    //    color: Color::WHITE,
-    //    brightness: FULL_DAYLIGHT,
-    //    //brightness: MOONLESS_NIGHT,
-    //    //brightness: DARK_OVERCAST_DAY,
-    //    ..default()
-    //})
             //.insert_resource(Cubemap {
             //    is_loaded: false,
             //    index: 0,
@@ -207,7 +200,6 @@ fn main() {
         CraftingPlugin,
         FungusPlugin,
     ));
-    app.add_systems(Update, pause_game.run_if(in_state(MetaState::Gameplay)));
 
     if args.editor {
         app.add_plugins(EguiPlugin::default());
@@ -257,36 +249,9 @@ fn main() {
     }
     app.register_type::<RigidBody>();
 
-        if let Some(level) = args.level {
-            app.world_mut().write_message(ChangeLevelMessage(level));
-        } else {
-            //app.world_mut().write_message(ChangeLevelMessage("levels/World.glb".into()));
-        }
-
-        app.run();
-}
-
-fn pause_game(
-    key: Res<ButtonInput<KeyCode>>,
-    game_state: ResMut<State<GameState>>,
-    mut  game_state_setter: ResMut<NextState<GameState>>,
-    mut  menu_state_setter: ResMut<NextState<MenuState>>,
-    mut physics_time: ResMut<Time<Physics>>,
-) {
-    trace!("SYSTEM: pause_game");
-    if key.just_pressed(KeyCode::Comma) {
-        match game_state.get() {
-            GameState::Gameplay => {
-                game_state_setter.set(GameState::Paused);
-                menu_state_setter.set(MenuState::PauseMenu);
-                physics_time.pause();
-            },
-            GameState::Paused   => {
-                game_state_setter.set(GameState::Gameplay);
-                menu_state_setter.set(MenuState::Off);
-                physics_time.unpause();
-            },
-            _                   => {}
-        }
+    if let Some(level) = args.level {
+        app.world_mut().write_message(ChangeLevelMessage(level));
     }
+
+    app.run();
 }

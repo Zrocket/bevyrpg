@@ -1,3 +1,4 @@
+use avian3d::prelude::*;
 use bevy::{diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin}, prelude::*};
 use bevy_asset_loader::loading_state::{LoadingState, LoadingStateAppExt};
 use iyes_progress::{ProgressPlugin, ProgressTracker};
@@ -36,7 +37,8 @@ impl Plugin for StatesPlugin {
                 LoadingState::new(BootStrap::Postload)
                     .continue_to_state(BootStrap::Finished)
                     .on_failure_continue_to_state(BootStrap::Error)
-            );
+            )
+            .add_systems(Update, pause_game.run_if(in_state(MetaState::Gameplay)));
     }
 }
 
@@ -107,4 +109,29 @@ pub enum MenuState {
     PauseMenu,
     LoadGame,
     SaveGame,
+}
+
+fn pause_game(
+    key: Res<ButtonInput<KeyCode>>,
+    game_state: ResMut<State<GameState>>,
+    mut  game_state_setter: ResMut<NextState<GameState>>,
+    mut  menu_state_setter: ResMut<NextState<MenuState>>,
+    mut physics_time: ResMut<Time<Physics>>,
+) {
+    trace!("SYSTEM: pause_game");
+    if key.just_pressed(KeyCode::Comma) {
+        match game_state.get() {
+            GameState::Gameplay => {
+                game_state_setter.set(GameState::Paused);
+                menu_state_setter.set(MenuState::PauseMenu);
+                physics_time.pause();
+            },
+            GameState::Paused   => {
+                game_state_setter.set(GameState::Gameplay);
+                menu_state_setter.set(MenuState::Off);
+                physics_time.unpause();
+            },
+            _                   => {}
+        }
+    }
 }
