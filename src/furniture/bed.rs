@@ -40,9 +40,7 @@ fn bed_interaction_observer(
         error!("bed_interaction_observer: Failed to query playercamera Entity and Transform");
         return;
     };
-    //if let Ok(bed_global_transform) = bed_query.get(trigger.entity)
-    //&& let Ok((player_entity, mut player_transform, mut player_state, mut player_sleep)) = player_query.single_mut()
-    //&& let Ok((camera_entity, camera_transform)) = camera_query.single()
+
     if player_sleep.value <= 70 {
         *player_transform = Transform {
             translation: Vec3 {
