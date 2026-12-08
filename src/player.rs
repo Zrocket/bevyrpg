@@ -21,15 +21,16 @@ use avian3d::{prelude::{CoefficientCombine, Collider, CollisionLayers, Collision
 use bevy::{camera::{Exposure, Hdr}, core_pipeline::tonemapping::Tonemapping, ecs::{lifecycle::HookContext, world::DeferredWorld}, input::keyboard::KeyCode, light::{Atmosphere, atmosphere::ScatteringMedium}, pbr::AtmosphereSettings, post_process::bloom::Bloom, prelude::*};
 use bevy_egui::PrimaryEguiContext;
 use bevy_flycam::{FlyCam, NoCameraPlayerPlugin};
+use bevy_psx::prelude::*;
 use bevy_tnua::{TnuaController, TnuaObstacleRadar, control_helpers::{TnuaBlipReuseAvoidance, TnuaSimpleAirActionsCounter}};
 use bevy_tnua_avian3d::TnuaAvian3dSensorShape;
 use bevy_seedling::spatial::SpatialListener3D;
 use moonshine_save::prelude::Save;
 
-use crate::{BootStrap, CameraConfig, CharacterBundle, CollisionLayer, DeathEvent, Description, Experience, FetchQuest, FloatHeight, GameState, Health, ItemDetails, Mana, MaxHealth, MaxMana, MetaState, PlayerControlScheme, PlayerController, PlayerControllerConfig, PlayerControllerInput, Quest, QuestOf, RayHit, RenderPlayer, Sleep, TnuaPlayerController, Walk, Weight, add_to_inventory_observer, display_equip_event_observer, display_inventory_event_observer, display_quest_event_observer, display_stats_event_observer, drink_event_observer, eat_event_observer, /*level::DAGunAssets,*/ remove_from_inventory_observer};
+use crate::{BootStrap, CameraConfig, CameraState, CharacterBundle, CollisionLayer, DeathEvent, Description, Experience, FetchQuest, FloatHeight, GameState, Health, ItemDetails, Mana, MaxHealth, MaxMana, MetaState, PlayerControlScheme, PlayerController, PlayerControllerConfig, PlayerControllerInput, Quest, QuestOf, RayHit, RenderPlayer, Sleep, TnuaPlayerController, Walk, Weight, add_to_inventory_observer, display_equip_event_observer, display_inventory_event_observer, display_quest_event_observer, display_stats_event_observer, drink_event_observer, eat_event_observer, remove_from_inventory_observer};
 
 /// The current state of the player Entity.
-#[derive(Clone, Component, Hash, Debug, Eq, PartialEq, Default, States)]
+#[derive(Clone, Component, Hash, Debug, Eq, PartialEq, Default)]
 pub enum PlayerState {
     #[default]
     Grounded,
@@ -39,19 +40,6 @@ pub enum PlayerState {
     Sitting,
     Sleeping,
     NoClip,
-}
-
-/// The state of the player camera
-///
-/// CameraState::Player -> camrea follows the player entity
-/// CameraState::Indipendent -> camera is moving indipendently of the player entity
-///
-/// Usefull for more cinematic camera control
-#[derive(Clone, Component, Hash, Debug, Eq, PartialEq, Default, States)]
-pub enum CameraState {
-    #[default]
-    Player,
-    Indipendent,
 }
 
 /// The main player component.

@@ -3,10 +3,23 @@ use std::{f32::consts::PI, time::Duration};
 use bevy::{ecs::{lifecycle::HookContext, world::DeferredWorld}, image::CompressedImageFormats, light::{Skybox, light_consts::lux::{FULL_DAYLIGHT, MOONLESS_NIGHT}}, prelude::*, render::render_resource::TextureViewDescriptor};
 use avian3d::{collision::collider::Collider};
 
-use crate::{CameraState, GameState, Player, PlayerCamera, PlayerController};
+use crate::{GameState, Player, PlayerCamera, PlayerController};
 
 pub const RESOLUTION_HEIGHT: u32 = 720;
 pub const RESOLUTION_WIDTH: u32 = 1280;
+
+/// The state of the player camera
+///
+/// CameraState::Player -> camrea follows the player entity
+/// CameraState::Independent -> camera is moving indipendently of the player entity
+///
+/// Usefull for more cinematic camera control
+#[derive(Clone, Hash, Debug, Eq, PartialEq, Default, States)]
+pub enum CameraState {
+    #[default]
+    Player,
+    Independent,
+}
 
 #[derive(Resource)]
 struct Cubemap {
@@ -49,7 +62,7 @@ fn on_camera_interpolation_add(
     _context: HookContext,
 ) {
     let mut camera_state = world.resource_mut::<NextState<CameraState>>();
-    camera_state.set(CameraState::Indipendent);
+    camera_state.set(CameraState::Independent);
 }
 
 fn on_camera_interpolation_remove(
@@ -83,8 +96,8 @@ impl Plugin for GameRenderPlugin {
                 //player_controller_render.run_if(in_state(GameState::Gameplay)),
                 player_controller_render.run_if(in_state(CameraState::Player)
             ))
-            .add_systems(Update, interpolate_camera.run_if(in_state(CameraState::Indipendent)))
-            .add_systems(Update, interpolate_camera_2.run_if(in_state(CameraState::Indipendent)))
+            .add_systems(Update, interpolate_camera.run_if(in_state(CameraState::Independent)))
+            .add_systems(Update, interpolate_camera_2.run_if(in_state(CameraState::Independent)))
             .add_systems(Update, (setup_skybox, cubemap_loaded.after(setup_skybox).run_if(resource_exists::<Cubemap>)));
     }
 }
