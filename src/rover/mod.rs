@@ -93,7 +93,7 @@ fn on_rover_camrea_add(
                 ..default()
             },
             Exposure {
-                ev100: 5.0,
+                ev100: 2.0,
             },
             //PrimaryEguiContext,
             RenderTarget::Image(render_image.into()),
@@ -192,6 +192,9 @@ fn switch_rover_attachment_observer(
             }
             Attachment::FoamGun => {
                 commands.entity(rover_entity).insert(related!(RoverAttachments[(FoamGunAttachment)]));
+            }
+            Attachment::Hacking => {
+                commands.entity(rover_entity).insert(related!(RoverAttachments[(HackingAttachment)]));
             }
         }
     } else {

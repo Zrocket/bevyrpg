@@ -3,10 +3,12 @@ use bevy::prelude::*;
 mod applicator;
 mod drill;
 mod foam_gun;
+mod hacking;
 
 pub use applicator::*;
 pub use drill::*;
 pub use foam_gun::*;
+pub use hacking::*;
 
 #[derive(Component, Default)]
 #[relationship_target(relationship = AttachedToRover, linked_spawn)]
@@ -40,6 +42,7 @@ pub enum Attachment {
     Applicator,
     Drill,
     FoamGun,
+    Hacking,
 }
 
 pub struct RoverAttachmenntPlugin;
