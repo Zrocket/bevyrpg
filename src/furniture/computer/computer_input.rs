@@ -1,6 +1,6 @@
 use bevy::{camera::RenderTarget, color::palettes::css::{BLUE, RED}, input::ButtonState, picking::{backend::ray::RayMap, pointer::{Location, PointerAction, PointerInput}}, prelude::*, window::{PrimaryWindow, WindowEvent}};
 
-use crate::{ComputerNode, Desktop, IconClickTimer, RoverCamera, RoverSpawnedMessage, furniture::computer::{CUBE_POINTER_ID, ComputerScreenCube}};
+use crate::{ComputerNode, Desktop, IconClickTimer, RoverCamera, RoverSpawnedMessage, furniture::computer::{CUBE_POINTER_ID, ComputerScreenCube, computer_display::ComputerTextureCam}};
 
 pub(crate) fn icon_over(
     //over: On<Pointer<Over>>,
@@ -89,7 +89,7 @@ pub(crate) fn drive_diegetic_pointer(
     mut raycast: MeshRayCast,
     rays: Res<RayMap>,
     cubes: Query<&Mesh3d, Or<(With<ComputerScreenCube>, With<Desktop>)>>,
-    ui_camera: Query<&RenderTarget, With<Camera2d>>,
+    ui_camera: Query<&RenderTarget, (With<Camera2d>, With<ComputerTextureCam>)>,
     primary_window: Query<Entity, With<PrimaryWindow>>,
     windows: Query<(Entity, &Window)>,
     images: Res<Assets<Image>>,
