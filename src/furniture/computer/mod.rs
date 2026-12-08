@@ -12,7 +12,7 @@ use bevy::color::palettes::css::{BLUE, GRAY};
 use bevy_ingame_clock::InGameClock;
 use bevy_old_tv_shader::OldTvPlugin;
 
-use crate::{CameraInterpolation2, CameraTarget, Interactable, Player, PlayerCamera, PlayerState};
+use crate::{CameraInterpolation2, CameraTarget, GameState, Interactable, Player, PlayerCamera, PlayerState};
 
 mod cart_slot;
 mod cctv_app;
@@ -149,7 +149,7 @@ impl Plugin for ComputerPlugin {
             .init_resource::<ComputerImage>()
             .init_resource::<MyProcGenMaterial>()
             .add_systems(Startup, setup)
-            .add_systems(First, drive_diegetic_pointer.in_set(PickingSystems::Input))
+            .add_systems(First, drive_diegetic_pointer.in_set(PickingSystems::Input).run_if(in_state(GameState::Gameplay)))
             .add_systems(Update, update_click_timer)
             .add_systems(Update, display_time)
             .add_systems(Update, refresh_rover_window);
