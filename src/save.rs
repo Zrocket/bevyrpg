@@ -2,7 +2,7 @@ use std::{fs, path};
 
 use bevy::{asset::LoadState, input::common_conditions::input_just_pressed, prelude::*, tasks::IoTaskPool};
 
-use crate::MetaState;
+use crate::{MetaState, Player, Rover};
 use crate::load_game::SaveRef;
 
 pub const SCENE_FILE_PATH: &str = "saves/world.scn.ron";
@@ -76,12 +76,16 @@ fn load_scene(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut load_game_message_reader: MessageReader<LoadGameMessage>,
-    player_query: Query<Entity, With<crate::Player>>,
-    rover_query: Query<Entity, With<crate::Rover>>,
-    scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
+    despawn_query: Query<Entity, Or<(With<Player>, With<Rover>, With<DynamicWorldRoot>)>>,
+    //player_query: Query<Entity, With<crate::Player>>,
+    //rover_query: Query<Entity, With<crate::Rover>>,
+    //scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
 ) {
     for _message in load_game_message_reader.read() {
-        for entity in player_query.iter() {
+        for entity in despawn_query.iter() {
+            commands.entity(entity).despawn();
+        }
+        /*for entity in player_query.iter() {
             commands.entity(entity).despawn();
         }
         for entity in rover_query.iter() {
@@ -89,7 +93,7 @@ fn load_scene(
         }
         for entity in scene_root_query.iter() {
             commands.entity(entity).despawn();
-        }
+        }*/
 
         asset_server.reload(SCENE_FILE_PATH);
         let scene = asset_server.load(SCENE_FILE_PATH);
@@ -112,8 +116,8 @@ fn initialize_save_files(
                     save_files.push(save.clone());
                 }
             }
-            commands.insert_resource(SaveStorage(save_files.clone()));
         }
+        commands.insert_resource(SaveStorage(save_files.clone()));
     } else {
         error!("initialize_save_files: Failed to read dir {:?}", path);
     }
@@ -193,16 +197,16 @@ fn save_scene(world: &mut World) {
     .detach();
 }
 
-
 #[allow(clippy::too_many_arguments)]
 fn check_pending_load(
     mut commands: Commands,
     pending: Option<Res<PendingSaveLoad>>,
     asset_server: Res<AssetServer>,
     level_gltf: Option<Res<crate::LevelGltf>>,
-    player_query: Query<Entity, With<crate::Player>>,
-    rover_query: Query<Entity, With<crate::Rover>>,
-    scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
+    despawn_query: Query<Entity, Or<(With<Player>, With<Rover>, With<DynamicWorldRoot>)>>,
+    //player_query: Query<Entity, With<crate::Player>>,
+    //rover_query: Query<Entity, With<crate::Rover>>,
+    //scene_root_query: Query<Entity, With<DynamicWorldRoot>>,
     save_file_query: Query<&SaveFile>,
 ) {
     if pending.is_none() { return; }
@@ -221,13 +225,11 @@ fn check_pending_load(
         return;
     };
 
-    for entity in player_query.iter() {
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
-        println!("VVVVVVVVVVVVVVVVVVVVVVVVVV");
+    for entity in despawn_query.iter() {
+        commands.entity(entity).despawn();
+    }
+
+    /*for entity in player_query.iter() {
         println!("{}", entity);
         commands.entity(entity).despawn();
     }
@@ -236,7 +238,7 @@ fn check_pending_load(
     }
     for entity in scene_root_query.iter() {
         commands.entity(entity).despawn();
-    }
+    }*/
 
     let file = save.0.clone();
     let file = format!("saves/{file}");
