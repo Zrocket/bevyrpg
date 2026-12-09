@@ -643,7 +643,11 @@ pub struct TnuaEnemyController;
     TnuaAvian3dSensorShape(Collider::capsule(0.1, 0.5)),
     TnuaSimpleAirActionsCounter::<PlayerControlScheme>::default(),
     RigidBody::Dynamic,
-    Walk::default(),
+    //Walk::default(),
+    Walk {
+        speed: 2.,
+        ..default()
+    },
 )]
 #[component(on_add = on_tnua_rover_controller_add)]
 pub struct TnuaRoverController;
